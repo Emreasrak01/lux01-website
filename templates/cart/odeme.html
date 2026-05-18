@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Ödeme Yap · {{ SITE_ADI|default:"Lux" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h1 class="h5 fw-bold mb-0 text-dark"><i class="bi bi-bank me-2 text-primary"></i>Ödeme Bilgileri</h1>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-info border-0 rounded-4 p-4 mb-4">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-info-circle-fill fs-3 me-3"></i>
+                        <div>
+                            <h6 class="fw-bold mb-1">Ödeme Talimatı</h6>
+                            <p class="small mb-0">Lütfen aşağıdaki IBAN adresine toplam tutarı gönderin. Açıklama
+                                kısmına kullanıcı adınızı veya sipariş numaranızı yazmayı unutmayın.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-light border rounded-4 p-3 mb-4" style="border-color: #e2e8f0 !important;">
+                    <div class="d-flex align-items-start">
+                        <i class="bi bi-credit-card-2-front fs-4 me-3 text-primary mt-1"></i>
+                        <div>
+                            <h6 class="fw-bold mb-1 small text-uppercase text-muted" style="letter-spacing: 0.04em;">Sanal POS</h6>
+                            <p class="small mb-0 text-secondary">Kredi ve banka kartı ile ödeme (sanal POS) hizmetimiz <strong>yakında</strong> devreye alınacaktır. Şu an için havale / EFT ile ödeme alıyoruz.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="p-4 bg-light rounded-4 h-100 border border-white shadow-sm">
+                            <span class="text-muted small fw-bold text-uppercase d-block mb-3">Hesap Sahibi</span>
+                            <h5 class="fw-bold text-dark mb-0">HAMZA ŞENGÜL</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-4 bg-light rounded-4 h-100 border border-white shadow-sm">
+                            <span class="text-muted small fw-bold text-uppercase d-block mb-3">Banka</span>
+                            <h5 class="fw-bold text-dark mb-0">Vakıfbank</h5>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-4 bg-light rounded-4 border border-white shadow-sm position-relative">
+                            <span class="text-muted small fw-bold text-uppercase d-block mb-3">IBAN Numarası</span>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h4 class="fw-bold text-primary mb-0 font-monospace" id="ibanText">TR21 0001 5001 5800 7318 4561 46</h4>
+                                <button class="btn btn-sm btn-white shadow-sm px-3" onclick="copyIban()">
+                                    <i class="bi bi-copy me-1"></i> Kopyala
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mt-5 text-center">
+                        <div class="mb-4">
+                            <span class="text-muted small fw-bold text-uppercase d-block mb-2">Ödenecek Toplam
+                                Tutar</span>
+                            <h2 class="display-5 fw-bold text-dark">₺{{ cart.get_total_price }}</h2>
+                        </div>
+
+                        {% if target_items %}
+                        <div class="bg-light rounded-4 p-4 mb-4 text-start">
+                            <h2 class="h6 fw-bold mb-3">
+                                <i class="bi bi-link-45deg me-2 text-primary"></i>Sipariş Linkleri
+                            </h2>
+                            {% for item in target_items %}
+                            <div class="{% if not forloop.last %}mb-3{% endif %}">
+                                <label for="{{ item.target_field_name }}" class="form-label fw-bold mb-2">
+                                    {{ item.product.name }} için {{ item.target_label }}
+                                </label>
+                                <input class="form-control form-control-lg rounded-3 bg-white border-0 shadow-sm"
+                                    type="text" id="{{ item.target_field_name }}" name="{{ item.target_field_name }}"
+                                    value="{{ item.target_value }}" placeholder="{{ item.target_placeholder }}" required>
+                                <div class="form-text mt-2 small">Bu ürünün uygulanacağı adresi yazın.</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="card bg-light border-0 rounded-4 p-4 mb-4 text-start">
+                            <label for="receipt_image" class="form-label fw-bold mb-3">
+                                <i class="bi bi-file-earmark-arrow-up me-2 text-primary"></i>Dekont Yükleyin (Görsel)
+                            </label>
+                            <input class="form-control form-control-lg rounded-3 bg-white border-0 shadow-sm"
+                                type="file" id="receipt_image" name="receipt_image" accept="image/*" required>
+                            <div class="form-text mt-2 small">Ödemenizi yaptıktan sonra dekontunuzun fotoğrafını buraya
+                                yükleyin.</div>
+                        </div>
+
+                        <hr class="my-4 opacity-50">
+                        <p class="text-secondary mb-4">Ödemeyi yaptıktan ve dekontu ekledikten sonra aşağıdaki butona
+                            basın.</p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="{% url 'cart:detay' %}" class="btn btn-light px-4 py-3 rounded-3">
+                                <i class="bi bi-arrow-left me-2"></i> Sepete Dön
+                            </a>
+                            <button type="submit" class="btn btn-primary-custom px-5 py-3 rounded-3 shadow">
+                                <i class="bi bi-check-circle me-2"></i> Ödemeyi Tamamladım
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyIban() {
+        const iban = document.getElementById('ibanText').innerText;
+        navigator.clipboard.writeText(iban).then(() => {
+            alert('IBAN kopyalandı!');
+        });
+    }
+</script>
+{% endblock %}

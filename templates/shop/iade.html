@@ -1,0 +1,612 @@
+{% extends "base.html" %}
+
+{% block title %}İade ve Cayma Politikası · {{ SITE_ADI|default:"Lux" }}{% endblock %}
+
+{% block content %}
+
+<style>
+.policy-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 48px 20px 72px;
+}
+
+.policy-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+    border-radius: 22px;
+    padding: 44px 36px;
+    color: #fff;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 18px 32px -18px rgba(15, 23, 42, 0.55);
+}
+
+.policy-hero::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    top: -90px;
+    width: 280px;
+    height: 280px;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 50%;
+}
+
+.policy-hero h1 {
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px 0;
+}
+
+.policy-hero p.lead {
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: rgba(255, 255, 255, 0.92);
+    max-width: 680px;
+    margin: 0;
+}
+
+.policy-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.policy-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.policy-meta .badge-legal {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.policy-toc {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+    padding: 22px 26px;
+    margin-bottom: 24px;
+}
+
+.policy-toc h2 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #3182ce;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.policy-toc ol {
+    columns: 2;
+    column-gap: 32px;
+    padding-left: 20px;
+    margin: 0;
+}
+
+.policy-toc li {
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+}
+
+.policy-toc a {
+    color: #4a5568;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.policy-toc a:hover {
+    color: #2563eb;
+}
+
+.policy-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+    scroll-margin-top: 90px;
+}
+
+.policy-card h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin: 0 0 16px 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #3182ce;
+    display: inline-block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.policy-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #4a5568;
+    margin: 22px 0 10px 0;
+}
+
+.policy-card p,
+.policy-card li {
+    color: #4a5568;
+    line-height: 1.85;
+    font-size: 0.9375rem;
+    margin-bottom: 12px;
+}
+
+.policy-card ul,
+.policy-card ol {
+    padding-left: 1.35rem;
+    margin: 0 0 16px 0;
+}
+
+.policy-card li {
+    margin-bottom: 8px;
+}
+
+.policy-card table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    margin: 16px 0;
+}
+
+.policy-card th,
+.policy-card td {
+    border: 1px solid #e2e8f0;
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.policy-card th {
+    background: #f7fafc;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.policy-note {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 0.875rem;
+    color: #92400e;
+    line-height: 1.65;
+    margin-top: 16px;
+}
+
+.policy-info {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 0.875rem;
+    color: #1e40af;
+    line-height: 1.65;
+    margin-top: 16px;
+}
+
+.policy-success {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 0.875rem;
+    color: #065f46;
+    line-height: 1.65;
+    margin-top: 16px;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 38px;
+    margin: 18px 0 4px 0;
+}
+
+.timeline::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 12px;
+    bottom: 4px;
+    width: 2px;
+    background: linear-gradient(180deg, #3182ce, #93c5fd);
+    border-radius: 2px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 18px;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -32px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border: 3px solid #3182ce;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(49, 130, 206, 0.12);
+}
+
+.timeline-item h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin: 0 0 4px 0;
+}
+
+.timeline-item p {
+    margin: 0;
+    color: #4a5568;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.summary-item {
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.summary-item .summary-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #718096;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.summary-item .summary-value {
+    font-size: 0.9375rem;
+    color: #1a202c;
+    font-weight: 600;
+}
+
+.policy-footer-links {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.875rem;
+}
+
+.policy-footer-links a {
+    color: #2563eb;
+    text-decoration: none;
+    margin-right: 12px;
+    font-weight: 500;
+}
+
+.policy-footer-links a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .policy-toc ol { columns: 1; }
+}
+
+@media (max-width: 576px) {
+    .policy-hero { padding: 32px 22px; }
+    .policy-card { padding: 22px 18px; }
+    .policy-card table { font-size: 0.8125rem; }
+    .policy-card th,
+    .policy-card td { padding: 8px 10px; }
+}
+</style>
+
+<div class="policy-wrap">
+
+    <header class="policy-hero">
+        <div class="policy-meta">
+            <span class="badge-legal"><i class="bi bi-shield-check"></i> Mesafeli Satış &amp; Tüketici Hukuku</span>
+            <span><i class="bi bi-calendar3"></i> Son güncelleme: 5 Mayıs 2026</span>
+            <span><i class="bi bi-tag"></i> Sürüm 2.0</span>
+        </div>
+        <h1>İade, İptal ve Cayma Politikası</h1>
+        <p class="lead">
+            Bu politika, <strong>{{ SITE_ADI|default:"Lux" }}</strong> üzerinden sunulan dijital ürün ve hizmet alımlarında kullanıcılarımızla
+            aramızdaki iade, iptal ve cayma hakkı süreçlerini şeffaf şekilde açıklar. Tüketici işlemlerinde
+            <strong>6502 sayılı Tüketicinin Korunması Hakkında Kanun</strong> ve mesafeli sözleşmeler mevzuatı kapsamındaki haklarınız saklıdır.
+        </p>
+    </header>
+
+    <nav class="policy-toc" aria-label="İçindekiler">
+        <h2><i class="bi bi-list-ul"></i> İçindekiler</h2>
+        <ol>
+            <li><a href="#bolum-1">Özet ve hızlı bakış</a></li>
+            <li><a href="#bolum-2">Genel ilkeler</a></li>
+            <li><a href="#bolum-3">Cayma hakkı ve istisnaları</a></li>
+            <li><a href="#bolum-4">İade kabul edilen durumlar</a></li>
+            <li><a href="#bolum-5">İade kabul edilmeyen durumlar</a></li>
+            <li><a href="#bolum-6">İade süreci ve süreler</a></li>
+            <li><a href="#bolum-7">Ücret iadesi yöntemleri</a></li>
+            <li><a href="#bolum-8">Kullanıcı kaynaklı iptaller</a></li>
+            <li><a href="#bolum-9">Sosyal medya hizmetlerinde özel haller</a></li>
+            <li><a href="#bolum-10">Uyuşmazlık çözümü</a></li>
+            <li><a href="#bolum-11">Politika güncellemeleri</a></li>
+            <li><a href="#bolum-12">İletişim</a></li>
+        </ol>
+    </nav>
+
+    <section class="policy-card" id="bolum-1">
+        <h2>1. Özet ve hızlı bakış</h2>
+        <p>
+            Aşağıda iade ve cayma sürecinin temel parametreleri özetlenmiştir. Detaylı açıklamalar için ilgili bölümlere bakınız.
+        </p>
+        <div class="summary-grid">
+            <div class="summary-item">
+                <div class="summary-label">Cayma süresi</div>
+                <div class="summary-value">14 gün*</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Dijital içerik</div>
+                <div class="summary-value">İstisna kapsamında</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Hatalı ürün</div>
+                <div class="summary-value">İade / değişim</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">İade ödeme süresi</div>
+                <div class="summary-value">1–7 iş günü</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">İade kanalı</div>
+                <div class="summary-value">Aynı ödeme yöntemi</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Başvuru</div>
+                <div class="summary-value">Destek üzerinden</div>
+            </div>
+        </div>
+        <p class="policy-info">
+            <strong>* Önemli:</strong> Anında ifa edilen ve tüketici tarafından onaylanarak teslim alınan dijital içeriklerde 14 günlük cayma hakkı,
+            kanunda öngörülen istisnalar gereği <strong>kullanılamayabilir</strong>. Ayrıntılar için 3. bölümü inceleyiniz.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-2">
+        <h2>2. Genel ilkeler</h2>
+        <ul>
+            <li>{{ SITE_ADI|default:"Lux" }}, sunduğu hizmetlerde <strong>şeffaflık</strong>, <strong>tüketici güveni</strong> ve <strong>yasal mevzuata tam uyum</strong> ilkelerini benimser.</li>
+            <li>Platformda sunulan ürün ve hizmetlerin büyük çoğunluğu <strong>dijital içerik</strong> veya <strong>anında ifa edilen dijital hizmet</strong> niteliğindedir.</li>
+            <li>Bu tür işlemlerde mesafeli sözleşmelerde öngörülen <strong>14 günlük cayma hakkı</strong>, kanunda sayılan istisna koşulları oluştuğunda kullanılamayabilir.</li>
+            <li>İstisnanın geçerli olabilmesi için ödeme öncesinde tüketicinin <strong>açıkça bilgilendirilmesi</strong> ve gerektiğinde <strong>açık onayının</strong> alınması esastır; {{ SITE_ADI|default:"Lux" }} bu bilgilendirmeyi sipariş sürecinde ve ilgili sayfalarda sağlamayı taahhüt eder.</li>
+            <li>Cayma hakkının kullanılamadığı veya sınırlı olduğu hallerde bile <strong>ayıplı ifa</strong>, <strong>yanlış ürün teslimi</strong> ve <strong>{{ SITE_ADI|default:"Lux" }} kaynaklı teknik hata</strong> durumlarında düzeltici önlemler tüketici lehine uygulanır.</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-3">
+        <h2>3. Cayma hakkı ve istisnaları</h2>
+
+        <h3>3.1. Cayma hakkı nedir?</h3>
+        <p>
+            Mesafeli sözleşmelerde tüketici, herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin,
+            sözleşmeden cayma hakkına sahiptir. Bu hak kural olarak <strong>14 (on dört) gün</strong> içinde kullanılır.
+        </p>
+
+        <h3>3.2. Cayma hakkının kullanılamayacağı haller</h3>
+        <p>
+            6502 sayılı Kanun ve <em>Mesafeli Sözleşmeler Yönetmeliği</em> uyarınca, aşağıdaki durumlarda cayma hakkı kullanılamaz:
+        </p>
+        <ul>
+            <li>Elektronik ortamda anında ifa edilen ve tüketicinin <strong>onayı ile</strong> teslim edilen dijital içerikler (oyun kodu, lisans anahtarı, e-pin),</li>
+            <li>Ambalajı veya etiketi tüketici tarafından <strong>açılmış / kullanılmaya başlanmış</strong> dijital ürünler,</li>
+            <li>Kişiye özel hazırlanan ve başlatılan dijital hizmetler,</li>
+            <li>Belirli bir tarihte veya dönemde ifa edilmesi gereken hizmetler.</li>
+        </ul>
+
+        <h3>3.3. Önceden bilgilendirme yükümlülüğü</h3>
+        <p>
+            Cayma hakkının istisna kapsamında olduğu durumlarda; sipariş onaylanmadan önce <strong>açıkça bilgilendirme</strong> yapılır ve tüketicinin
+            açık onayı alınır. Onay verilmeden teslimat başlatılmaz; teslimat başladıktan sonra cayma hakkı kullanılamayabilir.
+        </p>
+
+        <p class="policy-info">
+            Cayma hakkının istisna kapsamında olduğu durumlarda dahi, <strong>kanuni tüketici hakları</strong> (ayıplı ifadan dolayı sorumluluk, garanti vb.) saklıdır.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-4">
+        <h2>4. İade kabul edilen durumlar</h2>
+        <p>
+            Aşağıdaki durumlarda {{ SITE_ADI|default:"Lux" }} tarafından makul süre içinde inceleme yapılır;
+            haklı bulunmanız halinde uygun çözüm (kod yenileme, eşdeğer ürün, ücret iadesi vb.) sağlanır:
+        </p>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:30%;">Durum</th>
+                    <th>Açıklama / örnek</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Çalışmayan veya kullanılmış kod</td>
+                    <td>Teslim edilen anahtar/kod teknik olarak geçersiz veya daha önce başkası tarafından kullanılmış (firma kaynaklı ise).</td>
+                </tr>
+                <tr>
+                    <td>Yanlış ürün teslimi</td>
+                    <td>Sipariş edilenden farklı oyun, yanlış bölge (region) veya yanlış paket teslimatı.</td>
+                </tr>
+                <tr>
+                    <td>Teknik teslimat hatası</td>
+                    <td>Ödeme alınmış ancak sistem hatası nedeniyle teslimat gerçekleşmemiş.</td>
+                </tr>
+                <tr>
+                    <td>Açık ayıp (ayıplı ifa)</td>
+                    <td>Ürün açıklamasında vaat edilen özelliğin sunulmaması (örnek: tam sürüm yerine demo teslimi).</td>
+                </tr>
+                <tr>
+                    <td>Sosyal medya hizmeti başarısızlığı</td>
+                    <td>Hizmetin hiç başlatılamaması ya da sözü verilen miktarın çok altında teslim edilmesi.</td>
+                </tr>
+                <tr>
+                    <td>Çift sipariş / mükerrer ödeme</td>
+                    <td>Aynı ürün için ödemenin sehven iki kez alınması.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>4.1. Talepte bulunma</h3>
+        <ul>
+            <li>Talebinizi mümkün olan en kısa sürede, <strong>sipariş numarası</strong> ve kullanıcı bilgilerinizle birlikte destek kanallarına iletin.</li>
+            <li>Dekont, ekran görüntüsü veya hata mesajı paylaşmanız incelemeyi hızlandırır.</li>
+            <li>Kötü niyetli veya tekrarlayan kötüye kullanım şüphesi halinde ek doğrulama istenebilir veya işlem reddedilebilir.</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-5">
+        <h2>5. İade kabul edilmeyen durumlar</h2>
+        <p>Aşağıdaki hallerde iade veya değişim talepleri kabul edilmez:</p>
+        <ul>
+            <li>Tüketicinin <strong>yanlış bilgi girişi</strong> (oyun hesabı, profil URL’si, kullanıcı adı vb.) nedeniyle teslimatın yanlış kişiye yapılması,</li>
+            <li>Ürünün başka bir hesapta veya platformda <strong>kullanılmış / aktive edilmiş</strong> olması,</li>
+            <li>Tüketicinin <strong>fikir değiştirmesi</strong>, ürünü beğenmemesi (anında ifa edilen dijital içerik istisnası kapsamında),</li>
+            <li>Üçüncü taraf platformların (Steam, PlayStation, Instagram vb.) <strong>politika değişiklikleri</strong> veya hesap kısıtlamaları,</li>
+            <li>Hizmet sırasında veya sonrasında <strong>tüketicinin hesabını sildirmesi / gizliliğini değiştirmesi</strong>,</li>
+            <li>Kötü niyetli kullanım, dolandırıcılık veya çoklu kötüye kullanım şüphesi tespit edilmesi.</li>
+        </ul>
+        <p class="policy-note">
+            Yukarıdaki durumlarda dahi her başvuru iyi niyet çerçevesinde değerlendirilir; mümkün olan hallerde <strong>kısmi telafi</strong> veya <strong>alternatif çözüm</strong> sunulabilir.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-6">
+        <h2>6. İade süreci ve süreler</h2>
+        <p>İade süreci aşağıdaki adımlarla yürütülür:</p>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <h4>1. Başvuru</h4>
+                <p>Sipariş numaranızı belirterek destek kanallarımız üzerinden talebinizi iletirsiniz.</p>
+            </div>
+            <div class="timeline-item">
+                <h4>2. Ön inceleme (en geç 24 saat)</h4>
+                <p>Talebiniz, ekibimiz tarafından genellikle birkaç saat içerisinde incelenir. Eksik bilgi varsa sizden ek belge istenebilir.</p>
+            </div>
+            <div class="timeline-item">
+                <h4>3. Teknik / operasyonel doğrulama (1–3 iş günü)</h4>
+                <p>Sistem kayıtları, ödeme bilgisi ve teslimat kayıtları üzerinden detaylı inceleme yapılır.</p>
+            </div>
+            <div class="timeline-item">
+                <h4>4. Karar bildirimi</h4>
+                <p>Talebiniz kabul edildiğinde uygun çözüm (kod yenileme, eşdeğer ürün, ücret iadesi) seçeneği sunulur. Reddedilirse gerekçe açıkça paylaşılır.</p>
+            </div>
+            <div class="timeline-item">
+                <h4>5. İade işleminin yapılması (1–7 iş günü)</h4>
+                <p>Onaylanan ücret iadeleri, ödemenin yapıldığı kanala iletilir; bankacılık altyapısına bağlı olarak hesabınıza yansıma süresi değişebilir.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="policy-card" id="bolum-7">
+        <h2>7. Ücret iadesi yöntemleri</h2>
+        <ul>
+            <li>İadeler kural olarak <strong>aynı ödeme kanalı</strong> üzerinden yapılır (havale ile gelen ödeme havale ile iade edilir).</li>
+            <li>Banka hesap bilgilerinizin doğru ve sizin adınıza kayıtlı olması gerekir; üçüncü kişiye iade yapılmaz.</li>
+            <li>Banka ve ödeme kuruluşu süreçleri <strong>{{ SITE_ADI|default:"Lux" }}’ın kontrolü dışındadır</strong>; iadenin hesabınıza yansıma süresi 1–7 iş günü arasında değişebilir.</li>
+            <li>İadenin teknik olarak mümkün olmadığı istisnai durumlarda, taraflar arasında mutabık kalınması halinde <strong>eşdeğer ürün</strong> veya <strong>cüzdan kredisi</strong> alternatifi sunulabilir.</li>
+        </ul>
+        <div class="policy-success">
+            <strong>İpucu:</strong> İade sürecinin hızlı ilerlemesi için ödeme dekontunuzu, sipariş numaranızı ve banka hesap bilgilerinizi başvurunuz ile birlikte iletmeniz önemlidir.
+        </div>
+    </section>
+
+    <section class="policy-card" id="bolum-8">
+        <h2>8. Kullanıcı kaynaklı iptaller</h2>
+        <p>
+            Ödeme onayı ve dijital teslimat <strong>başlamadan önce</strong> iptal talepleriniz, sistem ve ödeme durumuna göre değerlendirilir.
+            Teknik olarak mümkün olduğu sürece işlem durdurulur ve tutar iade edilir.
+        </p>
+        <p>
+            Teslimat tamamlandıktan sonra “fikir değiştirme” gerekçesiyle iptal her zaman mümkün olmayabilir; bu hallerde 4. ve 5. madde hükümleri uygulanır.
+            Sosyal medya hizmetlerinde, hizmet başlatıldıktan sonra iptal teknik olarak mümkün olmayabilir.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-9">
+        <h2>9. Sosyal medya hizmetlerinde özel haller</h2>
+        <p>
+            Sosyal medya hizmetlerinde (beğeni, takipçi, izlenme, abone vb.) kullanılan altyapı ve teslimat mekanizması büyük oranda <strong>üçüncü taraf platformların</strong> politikalarına bağlıdır.
+            Aşağıdaki durumlar özel olarak değerlendirilir:
+        </p>
+        <ul>
+            <li>Hesabın <strong>özel/gizli</strong> olması ya da hizmet sırasında özel hale getirilmesi durumunda hizmet teslim edilemez ve iade hakkı doğmaz.</li>
+            <li>Platform tarafından uygulanan ani algoritma değişiklikleri veya filtreler nedeniyle gönderilen rakamlarda dalgalanma olabilir; bu kapsamda <strong>düşüş telafisi (garanti)</strong> sunulan ürünlerde otomatik tamamlama yapılır.</li>
+            <li>Kısmen teslim edilen hizmetlerde <strong>kısmi iade</strong> veya <strong>kalan miktarın yenilenmesi</strong> seçenekleri değerlendirilir.</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-10">
+        <h2>10. Uyuşmazlık çözümü</h2>
+        <p>
+            Olası uyuşmazlıklarda taraflar öncelikle <strong>iyi niyetli müzakere</strong> yöntemini esas alır.
+            Tüketici sıfatınızın bulunduğu işlemlerde aşağıdaki başvuru yolları saklıdır:
+        </p>
+        <ul>
+            <li><strong>İl/İlçe Tüketici Hakem Heyetleri:</strong> Belirli parasal sınırın altındaki uyuşmazlıklarda yetkilidir.</li>
+            <li><strong>Tüketici Mahkemeleri:</strong> Hakem heyeti yetki sınırını aşan uyuşmazlıklarda görevlidir.</li>
+            <li><strong>e-Devlet üzerinden Tüketici Şikâyeti:</strong> Resmi başvuru yapılabilir.</li>
+        </ul>
+        <p>Başvuru şartları, parasal sınırlar ve yetkili merci için güncel mevzuat esas alınır.</p>
+    </section>
+
+    <section class="policy-card" id="bolum-11">
+        <h2>11. Politika güncellemeleri</h2>
+        <p>
+            Bu politika; yürürlükteki mevzuattaki değişiklikler, iş modeli güncellemeleri ve hizmet kapsamındaki gelişmelere göre güncellenebilir.
+            Güncel metin her zaman <strong>{{ SITE_ADI|default:"Lux" }}</strong> üzerinde yayınlanır; sayfanın üst kısmında sürüm tarihi ve sürüm numarası yer alır.
+            Önemli değişiklikler kullanıcılarımıza önceden duyurulur.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-12">
+        <h2>12. İletişim</h2>
+        <p>
+            İade, iptal ve cayma talepleriniz için web sitemizdeki <strong>destek ve iletişim</strong> kanallarını kullanabilirsiniz.
+            Talebinizi sipariş numaranız ve gerekli belgelerle birlikte ilettiğinizde inceleme süreci hızla başlatılır.
+        </p>
+        <div class="policy-footer-links">
+            <a href="{% url 'shop:kullanım' %}"><i class="bi bi-file-text"></i> Kullanım Koşulları</a>
+            <a href="{% url 'shop:gizlilik' %}"><i class="bi bi-shield-lock"></i> Gizlilik Politikası</a>
+            <a href="{% url 'shop:sss' %}"><i class="bi bi-patch-question"></i> Sıkça Sorulan Sorular</a>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

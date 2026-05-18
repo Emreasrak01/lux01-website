@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% load image_variants %}
+
+{% block title %}Ürün Detayı · {{ SITE_ADI|default:"Lux" }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .product-img-placeholder {
+        background: linear-gradient(135deg, #2a475e 0%, #171a21 100%);
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+    }
+    .nav-tabs .nav-link {
+        color: #4a5568;
+        font-weight: 600;
+        border: none;
+        border-bottom: 3px solid transparent;
+        padding-bottom: 12px;
+    }
+    .nav-tabs .nav-link.active {
+        color: #3182ce;
+        border-bottom: 3px solid #3182ce;
+        background: transparent;
+    }
+    .review-card {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+    }
+    .star-rating { color: #fbbf24; }
+    .info-badge {
+        background: #ebf8ff;
+        color: #2b6cb0;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    .delivery-banner {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+        border-radius: 12px;
+        padding: 12px 20px;
+    }
+    .star-select { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
+    .star-select input { display: none; }
+    .star-select label { font-size: 1.8rem; color: #d1d5db; cursor: pointer; transition: color 0.15s; }
+    .star-select input:checked ~ label,
+    .star-select label:hover,
+    .star-select label:hover ~ label { color: #fbbf24; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-5">
+    <div class="col-lg-5">
+        <div class="product-img-placeholder mb-4 shadow-sm" style="overflow: hidden; background: #f8fafc;">
+            {% if urun.image %}
+            <img src="{{ urun.image|thumbnail_url:'900x900' }}" alt="{{ urun.name }}" class="w-100 h-100 object-fit-cover"
+                style="border-radius: 16px;"
+                width="900" height="900" decoding="async" fetchpriority="high">
+            {% else %}
+            <i class="bi bi-controller text-dark opacity-25" style="font-size: 5rem;"></i>
+            {% endif %}
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <div class="info-badge"><i class="bi bi-shield-check me-2"></i>%100 Güvenli</div>
+            <div class="info-badge"><i class="bi bi-lightning-fill me-2"></i>Anında Teslimat</div>
+            <div class="info-badge"><i class="bi bi-headset me-2"></i>7/24 Destek</div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'shop:anasayfa' %}" class="text-decoration-none">Ana Sayfa</a></li>
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Oyunlar</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ urun.name }}</li>
+            </ol>
+        </nav>
+
+        <h1 class="h2 fw-bold text-dark mb-2">{{ urun.name }}</h1>
+
+        <div class="d-flex align-items-center mb-4 gap-3">
+            <div class="star-rating fs-5">
+                {% with avg=urun.average_rating %}
+                {% for i in "12345" %}
+                    {% if forloop.counter <= avg %}
+                        <i class="bi bi-star-fill"></i>
+                    {% else %}
+                        <i class="bi bi-star"></i>
+                    {% endif %}
+                {% endfor %}
+                {% endwith %}
+            </div>
+            <a href="#reviews" class="text-secondary small text-decoration-none fw-medium">
+                ({{ yorumlar.count }} Değerlendirme)
+            </a>
+        </div>
+
+        <p class="text-secondary mb-4 fs-5" style="line-height: 1.6;">
+            {{ urun.description|default:"Bu ürün için henüz bir açıklama girilmemiş." }}
+        </p>
+
+        <div class="delivery-banner d-flex align-items-center mb-4">
+            {% if urun.stock > 0 %}
+            <i class="bi bi-check-circle-fill fs-4 text-success me-3"></i>
+            <div>
+                <strong class="d-block">Stok Durumu: Mevcut</strong>
+                <span class="small">Sipariş sonrası kodunuz anında profilinize eklenecektir.</span>
+            </div>
+            {% else %}
+            <i class="bi bi-exclamation-circle-fill fs-4 text-danger me-3"></i>
+            <div>
+                <strong class="d-block">Stok Durumu: Stok Yok</strong>
+                <span class="small">Bu ürün şu an temin edilememektedir.</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card border-0 bg-light rounded-4 p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small fw-bold text-uppercase d-block mb-1">Satış Fiyatı</span>
+                    <h2 class="display-6 fw-bold text-dark mb-0">₺{{ urun.price }}</h2>
+                </div>
+                <form action="{% url 'cart:ekle' urun.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="btn btn-primary-custom btn-lg d-flex align-items-center gap-2 shadow {% if urun.stock <= 0 %}disabled{% endif %}"
+                        {% if urun.stock <= 0 %}disabled{% endif %}>
+                        <i class="bi bi-cart-plus fs-5"></i> Sepete Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tablar -->
+<div class="row mt-5 pt-3">
+    <div class="col-12">
+        <ul class="nav nav-tabs mb-4 border-bottom-0 gap-4" id="productTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fs-5" id="desc-tab" data-bs-toggle="tab"
+                    data-bs-target="#desc" type="button" role="tab">Ürün Açıklaması</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fs-5" id="reviews-tab" data-bs-toggle="tab"
+                    data-bs-target="#reviews" type="button" role="tab">
+                    Kullanıcı Yorumları
+                    <span class="badge bg-primary ms-1">{{ yorumlar.count }}</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="productTabsContent">
+            <!-- Açıklama Tabı -->
+            <div class="tab-pane fade show active" id="desc" role="tabpanel">
+                <div class="card border-0 shadow-sm p-4 p-md-5 rounded-4">
+                    <h3 class="h5 fw-bold mb-3">{{ kategori_detay_icerigi.title }}</h3>
+                    {% if kategori_detay_icerigi.description %}
+                    <div class="text-secondary mb-0" style="line-height: 1.75;">
+                        {{ kategori_detay_icerigi.description|linebreaks }}
+                    </div>
+                    {% else %}
+                    <p class="text-secondary mb-0">Bu kategori için ürün açıklaması henüz girilmemiş.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Yorumlar Tabı -->
+            <div class="tab-pane fade" id="reviews" role="tabpanel">
+                <div class="card border-0 shadow-sm p-4 p-md-5 rounded-4">
+
+                    <!-- Genel Puan Özeti -->
+                    <div class="d-flex align-items-center gap-4 mb-4 pb-4 border-bottom">
+                        <div class="text-center">
+                            <div class="display-4 fw-bold text-dark">{{ urun.average_rating|floatformat:1 }}</div>
+                            <div class="star-rating fs-5 my-1">
+                                {% with avg=urun.average_rating %}
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= avg %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                {% endwith %}
+                            </div>
+                            <small class="text-muted">{{ yorumlar.count }} yorum</small>
+                        </div>
+                    </div>
+
+                    <!-- Yorum Listesi -->
+                    {% if yorumlar %}
+                        {% for yorum in yorumlar %}
+                        <div class="review-card mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                                        style="width: 40px; height: 40px;">
+                                        {{ yorum.user.username|first|upper }}
+                                    </div>
+                                    <div>
+                                        <strong class="d-block text-dark">{{ yorum.user.username }}</strong>
+                                        <small class="text-muted">
+                                            {{ yorum.created|timesince }} önce
+                                            <i class="bi bi-patch-check-fill text-success ms-1"></i> 
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="star-rating">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= yorum.rating %}
+                                            <i class="bi bi-star-fill"></i>
+                                        {% else %}
+                                            <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <p class="text-secondary mb-0 mt-2">{{ yorum.comment }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-chat-square-text text-muted opacity-25" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-3">Henüz yorum yapılmamış. İlk yorumu siz yapın!</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- Yorum Formu -->
+                    <div class="mt-4 pt-4 border-top">
+                        <h5 class="fw-bold mb-3">Yorum Yaz</h5>
+
+                        {% if not request.user.is_authenticated %}
+                            <div class="alert alert-info rounded-3">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Yorum yapabilmek için <a href="{% url 'accounts:giris' %}" class="fw-bold">giriş yapın</a>.
+                            </div>
+
+                        {% elif kullanici_yorum_yapti %}
+                            <div class="alert alert-success rounded-3">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Bu ürüne zaten yorum yaptınız.
+                            </div>
+
+                        {% else %}
+                            {% if messages %}
+                                {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} rounded-3 mb-3">{{ message }}</div>
+                                {% endfor %}
+                            {% endif %}
+
+                            <form action="{% url 'shop:yorum_ekle' urun.slug %}" method="post">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label fw-medium">Puanınız</label>
+                                    <div class="star-select">
+                                        <input type="radio" name="rating" id="s5" value="5">
+                                        <label for="s5"><i class="bi bi-star-fill"></i></label>
+                                        <input type="radio" name="rating" id="s4" value="4">
+                                        <label for="s4"><i class="bi bi-star-fill"></i></label>
+                                        <input type="radio" name="rating" id="s3" value="3">
+                                        <label for="s3"><i class="bi bi-star-fill"></i></label>
+                                        <input type="radio" name="rating" id="s2" value="2">
+                                        <label for="s2"><i class="bi bi-star-fill"></i></label>
+                                        <input type="radio" name="rating" id="s1" value="1">
+                                        <label for="s1"><i class="bi bi-star-fill"></i></label>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-medium">Yorumunuz</label>
+                                    <textarea name="comment" class="form-control rounded-3" rows="4"
+                                        placeholder="Ürün hakkındaki düşüncelerinizi paylaşın..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary-custom px-4">
+                                    <i class="bi bi-send me-2"></i>Yorumu Gönder
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

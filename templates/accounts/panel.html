@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Kullanıcı Paneli · {{ SITE_ADI|default:"Lux" }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4 mt-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Hesabım</h1>
+        <p class="text-muted mb-0 font-monospace small">Hoş geldin, <span class="text-primary fw-bold">{{user_obj.username }}</span></p>
+    </div>
+    <div class="text-end">
+        <span class="badge bg-white text-dark border px-3 py-2 rounded-3 shadow-sm">
+            <i class="bi bi-shield-check text-success me-1"></i> Doğrulanmış Hesap
+        </span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h2 class="h6 fw-bold mb-4"><i class="bi bi-person-gear me-2 text-primary"></i>Profil Bilgileri</h2>
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <div class="text-danger small">{{ field.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary-custom w-100 py-2 rounded-3 shadow-sm">Bilgileri
+                    Güncelle</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm rounded-4 p-0 overflow-hidden">
+            <div class="px-4 py-3 bg-white border-bottom d-flex align-items-center justify-content-between">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-cart-check me-2 text-primary"></i>Siparişlerim</h2>
+                <span class="badge bg-light text-dark border">{{ siparisler.count }} Sipariş</span>
+            </div>
+            <div class="card-body p-0">
+                {% if siparisler %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="px-4 border-0 small text-uppercase text-muted">Tarih</th>
+                                <th class="border-0 small text-uppercase text-muted">Özet</th>
+                                <th class="border-0 small text-uppercase text-muted">Tutar</th>
+                                <th class="border-0 small text-uppercase text-muted">Durum</th>
+                                <th class="px-4 border-0 small text-uppercase text-muted text-end">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for siparis in siparisler %}
+                            <tr>
+                                <td class="px-4 py-3 small">{{ siparis.created_at|date:"d.m.Y H:i" }}</td>
+                                <td class="py-3">
+                                    <div class="small text-truncate" style="max-width: 200px;"
+                                        title="{{ siparis.items_summary }}">
+                                        {{ siparis.items_summary|linebreaksbr }}
+                                    </div>
+                                </td>
+                                <td class="py-3 fw-bold">₺{{ siparis.total_amount }}</td>
+                                <td class="py-3">
+                                    {% if siparis.is_approved %}
+                                    <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Onaylandı
+                                    </span>
+                                    {% else %}
+                                    <span class="badge rounded-pill bg-warning-subtle text-warning px-3 py-2">
+                                        <i class="bi bi-clock-fill me-1"></i> Onay Bekliyor
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-3 text-end">
+                                    <a href="{{ siparis.receipt_image.url }}" target="_blank"
+                                        class="btn btn-sm btn-light border">
+                                        <i class="bi bi-image me-1"></i> Dekont
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="p-5 text-center">
+                    <i class="bi bi-journal-x display-4 text-muted opacity-25 d-block mb-3"></i>
+                    <p class="text-muted mb-0">Henüz bir siparişiniz bulunmuyor.</p>
+                    <a href="{% url 'shop:anasayfa' %}" class="btn btn-sm btn-primary-custom mt-3 px-4">Alışverişe
+                        Başla</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Kayıt Ol · {{ SITE_ADI|default:"Lux" }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .auth-card {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .auth-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #3182ce 0%, #2b6cb0 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-size: 2rem;
+        margin: 0 auto 1rem auto;
+        box-shadow: 0 8px 20px rgba(49, 130, 206, 0.3);
+    }
+
+    .form-control {
+        border-radius: 12px;
+        padding: 0.8rem 1.2rem;
+        border: 2px solid #e2e8f0;
+        background-color: #f8fafc;
+        transition: all 0.2s;
+    }
+
+    .form-control:focus {
+        border-color: #3182ce;
+        box-shadow: 0 0 0 4px rgba(49, 130, 206, 0.1);
+        background-color: #ffffff;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .helptext {
+        font-size: 0.8rem;
+        color: #718096;
+        margin-top: 0.3rem;
+        display: block;
+    }
+
+    .auth-btn {
+        padding: 0.8rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        border-radius: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    .page-wrapper {
+        min-height: calc(100vh - 350px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+
+    .form-error-summary {
+        background: #fff5f5;
+        color: #9b2c2c;
+    }
+
+    .form-error-summary ul {
+        font-size: 0.92rem;
+    }
+
+    .consent-box {
+        border: 2px solid #e2e8f0;
+        background: #f8fafc;
+        border-radius: 14px;
+        padding: 1rem;
+    }
+
+    .consent-box-error {
+        border-color: #e53e3e;
+        background: #fff5f5;
+    }
+
+    .consent-box .form-check-input {
+        flex-shrink: 0;
+        margin-top: 0.25rem;
+    }
+
+    .consent-text {
+        color: #4a5568;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center page-wrapper">
+    <div class="col-md-7 col-lg-5">
+        <div class="card auth-card border-0 p-4 p-sm-5">
+            <div class="text-center mb-4">
+                <div class="auth-icon">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+                <h1 class="h3 fw-bold text-dark mb-2">Aramıza Katıl</h1>
+                <p class="text-secondary">Saniyeler içinde hesabını oluştur ve ayrıcalıklardan faydalanmaya başla!</p>
+            </div>
+
+            <form method="post" novalidate id="register-form">
+                {% csrf_token %}
+
+                {% if form.errors %}
+                <div class="alert form-error-summary rounded-3 border-0" role="alert">
+                    <div class="fw-bold mb-2"><i class="bi bi-exclamation-circle me-1"></i>Lütfen kayıt bilgilerini kontrol edin.</div>
+                    <ul class="mb-0 ps-3">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% for field in form %}
+                {% if field.name == "acik_riza" %}
+                <div class="consent-box mb-4{% if field.errors %} consent-box-error{% endif %}">
+                    <div class="form-check d-flex gap-2 align-items-start mb-2">
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}" class="form-check-label fw-semibold text-dark">
+                            Açık rıza metnini okudum ve kabul ediyorum.
+                        </label>
+                    </div>
+                    <p class="consent-text mb-0">
+                        Üyelik oluşturmak için ad, kullanıcı adı, e-posta, telefon ve işlem güvenliği verilerimin
+                        hesap yönetimi, sipariş süreçleri ve yasal yükümlülüklerin yerine getirilmesi amacıyla
+                        işlenmesini onaylıyorum. Detaylar için
+                        <a href="{% url 'shop:gizlilik' %}" class="fw-bold text-primary text-decoration-none" target="_blank" rel="noopener">Gizlilik Politikası</a>
+                        ve <a href="{% url 'shop:kullanım' %}" class="fw-bold text-primary text-decoration-none" target="_blank" rel="noopener">Kullanım Koşulları</a>
+                        sayfalarını inceleyebilirsiniz.
+                    </p>
+                </div>
+                {% else %}
+                <div class="mb-4">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                    <span class="helptext">{{ field.help_text|safe }}</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+                <button type="submit" class="btn btn-primary-custom w-100 auth-btn mt-2">Hesap Oluştur <i
+                        class="bi bi-arrow-right-short fs-5 ms-1" style="vertical-align: middle;"></i></button>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top">
+                <p class="text-secondary small mb-0">Zaten bir hesabın var mı? <a href="{% url 'accounts:giris' %}"
+                        class="fw-bold text-primary text-decoration-none">Buradan giriş yap</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Automatically inject Bootstrap classes to Django native form fields
+    document.addEventListener("DOMContentLoaded", function () {
+        const formInputs = document.querySelectorAll("#register-form input:not([type='submit']):not([type='hidden']):not([type='checkbox']):not([type='radio']), #register-form select, #register-form textarea");
+        formInputs.forEach(input => {
+            input.classList.add("form-control");
+            if (!input.getAttribute('placeholder')) {
+                input.setAttribute('placeholder', input.previousElementSibling ? input.previousElementSibling.innerText : '');
+            }
+        });
+    });
+</script>
+{% endblock %}
+
+

@@ -1,0 +1,501 @@
+{% extends "base.html" %}
+
+{% block title %}Kullanım Koşulları · lux01.com.tr{% endblock %}
+
+{% block content %}
+
+<style>
+.policy-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 48px 20px 72px;
+}
+
+.policy-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+    border-radius: 22px;
+    padding: 44px 36px;
+    color: #fff;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 18px 32px -18px rgba(15, 23, 42, 0.55);
+}
+
+.policy-hero::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    top: -90px;
+    width: 280px;
+    height: 280px;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 50%;
+}
+
+.policy-hero h1 {
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px 0;
+}
+
+.policy-hero p.lead {
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: rgba(255, 255, 255, 0.92);
+    max-width: 700px;
+    margin: 0;
+}
+
+.policy-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.policy-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.policy-meta .badge-legal {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.policy-toc {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+    padding: 22px 26px;
+    margin-bottom: 24px;
+}
+
+.policy-toc h2 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #3182ce;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.policy-toc ol {
+    columns: 2;
+    column-gap: 32px;
+    padding-left: 20px;
+    margin: 0;
+}
+
+.policy-toc li {
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+}
+
+.policy-toc a {
+    color: #4a5568;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.policy-toc a:hover {
+    color: #2563eb;
+}
+
+.policy-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+    scroll-margin-top: 90px;
+}
+
+.policy-card h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin: 0 0 16px 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #3182ce;
+    display: inline-block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.policy-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #4a5568;
+    margin: 22px 0 10px 0;
+}
+
+.policy-card p,
+.policy-card li {
+    color: #4a5568;
+    line-height: 1.85;
+    font-size: 0.9375rem;
+    margin-bottom: 12px;
+}
+
+.policy-card ul,
+.policy-card ol {
+    padding-left: 1.35rem;
+    margin: 0 0 16px 0;
+}
+
+.policy-card li {
+    margin-bottom: 8px;
+}
+
+.policy-note {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 0.875rem;
+    color: #92400e;
+    line-height: 1.65;
+    margin-top: 16px;
+}
+
+.policy-info {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 0.875rem;
+    color: #1e40af;
+    line-height: 1.65;
+    margin-top: 16px;
+}
+
+.def-list {
+    background: #f7fafc;
+    border-left: 3px solid #3182ce;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+}
+
+.def-list strong {
+    color: #1a202c;
+}
+
+.policy-footer-links {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.875rem;
+}
+
+.policy-footer-links a {
+    color: #2563eb;
+    text-decoration: none;
+    margin-right: 12px;
+    font-weight: 500;
+}
+
+.policy-footer-links a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .policy-toc ol { columns: 1; }
+}
+
+@media (max-width: 576px) {
+    .policy-hero { padding: 32px 22px; }
+    .policy-card { padding: 22px 18px; }
+}
+</style>
+
+<div class="policy-wrap">
+
+    <header class="policy-hero">
+        <div class="policy-meta">
+            <span class="badge-legal"><i class="bi bi-file-text"></i> Mesafeli Satış &amp; Dijital Hizmet Sözleşmesi</span>
+            <span><i class="bi bi-calendar3"></i> Son güncelleme: 5 Mayıs 2026</span>
+            <span><i class="bi bi-tag"></i> Sürüm 2.0</span>
+        </div>
+        <h1>Kullanım Koşulları</h1>
+        <p class="lead">
+            Bu Kullanım Koşulları (“<strong>Koşullar</strong>”), <strong>{{ SITE_ADI|default:"Lux" }}</strong> tarafından işletilen internet sitesi ve bağlı dijital platformların (“<strong>Platform</strong>”)
+            kullanımına ilişkin olarak {{ SITE_ADI|default:"Lux" }} ile siteyi ziyaret eden veya üye olan gerçek/tüzel kişi (“<strong>Kullanıcı</strong>”) arasındaki hak ve yükümlülükleri düzenler.
+            Platforma erişim veya üyelik ile bu Koşulları okuduğunuzu ve kabul ettiğinizi beyan etmiş olursunuz.
+        </p>
+    </header>
+
+    <nav class="policy-toc" aria-label="İçindekiler">
+        <h2><i class="bi bi-list-ul"></i> İçindekiler</h2>
+        <ol>
+            <li><a href="#bolum-1">Taraflar ve tanımlar</a></li>
+            <li><a href="#bolum-2">Hizmetin kapsamı</a></li>
+            <li><a href="#bolum-3">Üyelik ve hesap güvenliği</a></li>
+            <li><a href="#bolum-4">Sipariş, ödeme ve teslimat</a></li>
+            <li><a href="#bolum-5">Fiyatlandırma ve hata düzeltme</a></li>
+            <li><a href="#bolum-6">Yasaklı kullanımlar</a></li>
+            <li><a href="#bolum-7">Kullanıcı içerikleri (yorum &amp; puan)</a></li>
+            <li><a href="#bolum-8">Fikri mülkiyet hakları</a></li>
+            <li><a href="#bolum-9">Üçüncü taraf bağlantı ve hizmetler</a></li>
+            <li><a href="#bolum-10">Sorumluluğun sınırlandırılması</a></li>
+            <li><a href="#bolum-11">Mücbir sebepler</a></li>
+            <li><a href="#bolum-12">Hesap askıya alma ve sona erdirme</a></li>
+            <li><a href="#bolum-13">Kişisel veriler ve çerezler</a></li>
+            <li><a href="#bolum-14">Cayma, iade ve uyuşmazlıklar</a></li>
+            <li><a href="#bolum-15">Devir ve temlik</a></li>
+            <li><a href="#bolum-16">Bölünebilirlik ve feragat</a></li>
+            <li><a href="#bolum-17">Bildirimler ve dil</a></li>
+            <li><a href="#bolum-18">Koşullarda değişiklik</a></li>
+            <li><a href="#bolum-19">Uygulanacak hukuk ve yetki</a></li>
+            <li><a href="#bolum-20">İletişim</a></li>
+        </ol>
+    </nav>
+
+    <section class="policy-card" id="bolum-1">
+        <h2>1. Taraflar ve tanımlar</h2>
+        <div class="def-list">
+            <p style="margin:0;"><strong>Hizmet sağlayıcı / İşletmeci:</strong> {{ SITE_ADI|default:"Lux" }} olarak Platform üzerinden ticari faaliyetleri yürüten işletme.</p>
+        </div>
+        <div class="def-list">
+            <p style="margin:0;"><strong>Kullanıcı:</strong> Platformu ziyaret eden, üye olan veya sipariş veren her gerçek veya tüzel kişi.</p>
+        </div>
+        <div class="def-list">
+            <p style="margin:0;"><strong>Tüketici:</strong> 6502 sayılı Kanun anlamında ticari veya mesleki olmayan amaçla hareket eden gerçek veya tüzel kişi.</p>
+        </div>
+        <div class="def-list">
+            <p style="margin:0;"><strong>Dijital ürün / hizmet:</strong> Oyun kodları, e-pin, dijital bakiye, lisans anahtarları ve sosyal medya gibi platformlara yönelik talep üzerine sunulan dijital teslimatlı ürün ve hizmetler.</p>
+        </div>
+        <div class="def-list">
+            <p style="margin:0;"><strong>Üye / Hesap:</strong> Kullanıcı tarafından oluşturulan ve giriş yapılan, Platform’daki işlemlerin yürütüldüğü kullanıcı hesabı.</p>
+        </div>
+        <div class="def-list">
+            <p style="margin:0;"><strong>Sipariş:</strong> Kullanıcının bir veya daha fazla dijital ürün/hizmet için ödeme yaparak başlattığı işlem.</p>
+        </div>
+    </section>
+
+    <section class="policy-card" id="bolum-2">
+        <h2>2. Hizmetin kapsamı</h2>
+        <p>
+            {{ SITE_ADI|default:"Lux" }}; Platform üzerinden çeşitli dijital ürün ve hizmetlerin tanıtımını, satışını veya aracılığını iş modeline uygun şekilde sunabilir.
+            Ürün kategorileri, stok bilgileri, fiyatlar ve teslimat süreleri Platform üzerinde ilan edildiği şekilde geçerlidir ve <strong>her an güncellenebilir</strong>.
+        </p>
+        <ul>
+            <li>Ürün ve kampanya bilgileri makul özenle güncellenir; yazım veya sistem hatalarında düzeltme hakkı saklıdır.</li>
+            <li>Bazı hizmetler üçüncü taraf platformların (oyun dağıtımcıları, sosyal medya operatörleri vb.) kurallarına ve API’lerine bağlıdır; bu kuralların değişmesinden doğan sonuçlardan {{ SITE_ADI|default:"Lux" }}’ın sorumluluğu mevzuat çerçevesinde sınırlıdır.</li>
+            <li>{{ SITE_ADI|default:"Lux" }}, hizmet kapsamını, üyelik niteliklerini ve sunulan ürünleri ticari, teknik ve hukuki gereklilikler doğrultusunda güncelleme hakkını saklı tutar.</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-3">
+        <h2>3. Üyelik ve hesap güvenliği</h2>
+        <ul>
+            <li>Üyelik için verdiğiniz bilgilerin <strong>doğru, güncel ve gerçek</strong> olması zorunludur. Sahte bilgi tespiti halinde hesap askıya alınabilir.</li>
+            <li>Kullanıcı adı, e-posta ve şifrenin gizliliği ile yetkisiz erişimin önlenmesi <strong>Kullanıcı’nın sorumluluğundadır</strong>.</li>
+            <li>Hesabınızın yetkisiz kullanıldığını tespit veya şüphe ettiğiniz an {{ SITE_ADI|default:"Lux" }} ile derhal iletişime geçmeniz beklenir.</li>
+            <li>Bir kullanıcı kural olarak yalnızca <strong>tek bir hesap</strong> oluşturabilir; mükerrer hesaplar tespit edildiğinde birleştirme veya iptal edilebilir.</li>
+            <li>Kötüye kullanım, dolandırıcılık şüphesi, ödeme geri çekilmesi (chargeback) veya bu Koşullar’a aykırılık halinde hesap geçici olarak askıya alınabilir veya kalıcı olarak sonlandırılabilir.</li>
+        </ul>
+        <p class="policy-info">
+            <strong>Yaş sınırı:</strong> Platform 18 yaşın üzerindeki kullanıcılar için tasarlanmıştır. 18 yaş altı kullanıcıların alışverişleri ebeveyn veya yasal vasilerinin bilgisi ve onayı dahilinde yapılmalıdır.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-4">
+        <h2>4. Sipariş, ödeme ve teslimat</h2>
+        <p>Sipariş süreci; Platform üzerinden sepet oluşturma, ödeme bildirimi ve gerektiğinde dekont/ödeme kanıtı yükleme adımlarından oluşur.</p>
+        <ul>
+            <li>Tüm fiyatlar <strong>Türk Lirası (TL)</strong> olarak gösterilir; vergi ve yasal kesintiler yürürlükteki mevzuata uygun olarak fiyatlara yansıtılır.</li>
+            <li>Ödemenin doğrulanması ve dolandırıcılık kontrolleri tamamlanmadan teslimat yapılmayabilir.</li>
+            <li>Dijital teslimatlar genellikle ödeme onayından sonra makul süre içerisinde (ürün sayfasında belirtilen süre çerçevesinde) gerçekleştirilir.</li>
+            <li>Kullanıcı, sipariş sırasında doğru iletişim ve teslimat bilgilerini (oyun hesabı, profil URL’si, kullanıcı adı vb.) sağlamakla <strong>yükümlüdür</strong>; yanlış bilgi kaynaklı gecikme veya kayıplardan {{ SITE_ADI|default:"Lux" }} sorumlu tutulamaz.</li>
+            <li>Sipariş onayı, ürünün stokta olduğunu garanti etmez; nadir durumlarda stoksuz kalan ürünlerde tutar iade edilir veya alternatif önerilir.</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-5">
+        <h2>5. Fiyatlandırma ve hata düzeltme</h2>
+        <p>
+            {{ SITE_ADI|default:"Lux" }}, Platform üzerindeki ürün fiyatlarını ve özelliklerini güncel ve doğru tutmak için makul özeni gösterir.
+            Buna rağmen oluşabilecek <strong>fiyat hataları, görsel hatalar veya açıklama hataları</strong> halinde:
+        </p>
+        <ul>
+            <li>Açıkça hatalı bir fiyatla verilen siparişler iptal edilebilir; ödeme alındıysa iade edilir.</li>
+            <li>Kullanıcıya, doğru fiyat üzerinden alışverişi sürdürme seçeneği sunulabilir.</li>
+            <li>Hata düzeltmeleri kötüniyetli kullanım dışında {{ SITE_ADI|default:"Lux" }} aleyhine yorumlanmaz.</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-6">
+        <h2>6. Yasaklı kullanımlar</h2>
+        <p>Kullanıcı, aşağıdaki davranışlarda <strong>kesinlikle bulunamaz</strong>:</p>
+        <ul>
+            <li>Yürürlükteki mevzuata, üçüncü kişi haklarına veya platform politikalarına aykırı faaliyetler,</li>
+            <li>Sahte kimlik kullanımı, dolandırıcılık veya ödeme araçlarının kötüye kullanımı,</li>
+            <li>Bot, otomasyon, scraping veya sistemlere müdahale yöntemleriyle haksız avantaj sağlama,</li>
+            <li>{{ SITE_ADI|default:"Lux" }} altyapısına yönelik <strong>izinsiz güvenlik testleri</strong>, sızma denemeleri veya zararlı yazılım yükleme,</li>
+            <li>Telif hakkı, ticari marka veya patent ihlali oluşturacak içerik paylaşımı,</li>
+            <li>Hakaret, tehdit, taciz, ayrımcılık veya kişilik haklarını ihlal eden içerikler,</li>
+            <li>Çocuklar için zararlı içerik veya yasadışı içerik paylaşımı,</li>
+            <li>Satın alınan dijital ürün veya hizmetlerin yeniden satışı / devri konusunda ürün bazlı kısıtlara uyulmaması,</li>
+            <li>Teklif edilen kampanya, hediye veya promosyonların suistimal edilmesi.</li>
+        </ul>
+        <p class="policy-note">
+            Yasaklı kullanım tespitinde {{ SITE_ADI|default:"Lux" }}; hesabı askıya alabilir, siparişi iptal edebilir, gerekirse yetkili mercilere bildirim yapabilir ve doğan zararlar için hukuki yollara başvurabilir.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-7">
+        <h2>7. Kullanıcı içerikleri (yorum &amp; puan)</h2>
+        <p>
+            Platform’da Kullanıcılar, satın aldıkları ürünler için yorum ve puan paylaşabilir.
+            Bu içerikler {{ SITE_ADI|default:"Lux" }}’a aşağıdaki ilkeler çerçevesinde hak ve sorumluluk doğurur:
+        </p>
+        <ul>
+            <li>Paylaşılan içeriklerin <strong>özgünlüğü ve doğruluğu</strong> Kullanıcı’nın sorumluluğundadır.</li>
+            <li>Hakaret, küfür, reklam, kişisel veri içeren ifade, üçüncü kişi haklarına saldırı niteliğindeki yorumlar yayından kaldırılır.</li>
+            <li>Kullanıcı; paylaştığı içerikle {{ SITE_ADI|default:"Lux" }}’a, kendi platformlarında ücretsiz, dünya çapında ve sürekli olarak <strong>kullanma, çoğaltma, sergileme, depolama ve dağıtma lisansı</strong> verir.</li>
+            <li>{{ SITE_ADI|default:"Lux" }}, içerik politikasına uymayan paylaşımları sahibine bildirim yapma zorunluluğu olmaksızın kaldırabilir.</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-8">
+        <h2>8. Fikri mülkiyet hakları</h2>
+        <p>
+            Platform’da yer alan tasarım, metin, grafik, logo, simge, yazılım, kaynak kod, görsel ve ses dosyaları;
+            {{ SITE_ADI|default:"Lux" }} veya lisans verenlerinin <strong>fikri ve sınai mülkiyetindedir</strong>.
+            İzinsiz kopyalama, çoğaltma, dağıtma, türev eser oluşturma, ticari kullanım veya tersine mühendislik <strong>yasaktır</strong>.
+            Bu kapsamdaki kullanım talepleri için {{ SITE_ADI|default:"Lux" }} ile yazılı olarak iletişime geçilmesi gerekir.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-9">
+        <h2>9. Üçüncü taraf bağlantı ve hizmetler</h2>
+        <p>
+            Platform’da, başka internet sitelerine veya üçüncü taraf hizmetlere bağlantılar yer alabilir.
+            {{ SITE_ADI|default:"Lux" }} bu sitelerin içeriğinden, gizlilik uygulamalarından veya işleyişlerinden <strong>sorumlu değildir</strong>.
+            Kullanım, ilgili sitenin kendi koşulları ve gizlilik politikalarına tabidir.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-10">
+        <h2>10. Sorumluluğun sınırlandırılması</h2>
+        <p>Yürürlükteki mevzuatın izin verdiği azami ölçüde:</p>
+        <ul>
+            <li>{{ SITE_ADI|default:"Lux" }}; <strong>dolaylı zarar, kayıp kâr, veri kaybı, itibar kaybı veya iş kesintisi</strong> gibi zararlardan sorumlu tutulamaz.</li>
+            <li>Hizmetin <strong>kesintisiz, hatasız veya tüm cihazlarda eksiksiz</strong> çalışacağı garanti edilmez; planlı bakım, güncelleme veya mücbir sebepler nedeniyle kesintiler yaşanabilir.</li>
+            <li>Üçüncü taraf platformların (oyun sunucuları, sosyal medya API’leri, ödeme sistemleri vb.) kesintilerinden doğan teslimat gecikmelerinde {{ SITE_ADI|default:"Lux" }}’ın yükümlülüğü makul destek ve düzeltme ile sınırlıdır.</li>
+            <li>{{ SITE_ADI|default:"Lux" }}’ın toplam sorumluluğu, ihtilafa konu siparişin <strong>tutarı ile sınırlıdır</strong>.</li>
+        </ul>
+        <p>Tüketici sıfatınızın bulunduğu işlemlerde, kanunen kayıt altında tutulan tüketici hakları her halükarda saklıdır.</p>
+    </section>
+
+    <section class="policy-card" id="bolum-11">
+        <h2>11. Mücbir sebepler</h2>
+        <p>
+            Doğal afetler, salgın hastalıklar, yangın, savaş, terör, internet altyapısındaki büyük kesintiler, devlet kararları, siber saldırılar veya tarafların kontrolü dışındaki diğer öngörülemeyen durumlar
+            “<strong>mücbir sebep</strong>” sayılır. Mücbir sebep süresince taraflar yükümlülüklerini yerine getirememelerinden sorumlu tutulamaz; süreç sonunda yükümlülükler makul süre içinde tekrar canlandırılır.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-12">
+        <h2>12. Hesap askıya alma ve sona erdirme</h2>
+        <ul>
+            <li>{{ SITE_ADI|default:"Lux" }}, bu Koşullar’a aykırılık, dolandırıcılık şüphesi, kötüye kullanım, ödeme reddi (chargeback) veya yasal yükümlülükler nedeniyle Kullanıcı hesabını <strong>askıya alabilir veya sona erdirebilir</strong>.</li>
+            <li>Kullanıcı, dilediği zaman destek üzerinden hesap kapatma talebinde bulunabilir; talep KVKK kapsamındaki yasal saklama yükümlülükleri saklı kalmak kaydıyla işleme alınır.</li>
+            <li>Hesabın sona erdirilmesi, sona erme tarihinden önce doğmuş hak ve yükümlülükleri ortadan kaldırmaz (ödenmiş ücretler, tamamlanmış teslimatlar, yasal yükümlülükler vb.).</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-13">
+        <h2>13. Kişisel veriler ve çerezler</h2>
+        <p>
+            Platform üzerinden toplanan kişisel verilerin işlenme esasları, hukuki dayanakları, saklama süreleri ve KVKK kapsamındaki haklarınız
+            <a href="{% url 'shop:gizlilik' %}">Gizlilik Politikası</a> sayfasında detaylı olarak açıklanmıştır.
+            Platform’u kullanarak Gizlilik Politikası’nı incelemiş sayılırsınız.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-14">
+        <h2>14. Cayma, iade ve uyuşmazlıklar</h2>
+        <p>
+            Dijital ürün ve hizmetlerde cayma hakkı, iade ve iptal süreçleri
+            <a href="{% url 'shop:iade' %}">İade ve Cayma Politikası</a> ile düzenlenir.
+            Mesafeli sözleşmeler ve tüketici haklarına ilişkin yasal düzenlemeler her halükarda saklıdır.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-15">
+        <h2>15. Devir ve temlik</h2>
+        <p>
+            {{ SITE_ADI|default:"Lux" }}; bu Koşullar’dan doğan hak ve yükümlülüklerini, ticari yapılanma, birleşme, devralma veya iş ortaklığı kapsamında üçüncü kişilere
+            <strong>devir veya temlik edebilir</strong>. Kullanıcı, kendi rızası olmaksızın bu Koşullar’dan doğan hak ve yükümlülüklerini üçüncü kişilere devredemez.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-16">
+        <h2>16. Bölünebilirlik ve feragat</h2>
+        <ul>
+            <li><strong>Bölünebilirlik:</strong> Bu Koşullar’ın herhangi bir hükmünün geçersiz veya uygulanamaz hale gelmesi, diğer hükümlerin geçerliliğini etkilemez.</li>
+            <li><strong>Feragat:</strong> {{ SITE_ADI|default:"Lux" }}’ın bu Koşullar’dan doğan haklarını kullanmaması veya kullanmakta gecikmesi, feragat olarak yorumlanamaz.</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-17">
+        <h2>17. Bildirimler ve dil</h2>
+        <ul>
+            <li>{{ SITE_ADI|default:"Lux" }} tarafından yapılacak bildirimler; Kullanıcı’nın kayıtlı e-posta adresine, hesabına veya Platform üzerinden ilan ile yapılabilir.</li>
+            <li>Bu Koşullar’ın asıl dili Türkçe’dir. Çevirilerle Türkçe metin arasında çelişki olması halinde <strong>Türkçe metin esas alınır</strong>.</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-18">
+        <h2>18. Koşullarda değişiklik</h2>
+        <p>
+            {{ SITE_ADI|default:"Lux" }}, bu Koşulları her zaman güncelleme hakkını saklı tutar. Önemli değişiklikler Platform üzerinde duyurulur ve gerektiğinde
+            kayıtlı e-posta adresinize bildirilir. Değişiklik sonrası Platform’u kullanmaya devam etmeniz, güncellenmiş Koşulları kabul ettiğiniz şeklinde yorumlanır.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-19">
+        <h2>19. Uygulanacak hukuk ve yetki</h2>
+        <p>
+            Bu Koşullar’dan doğan veya bu Koşullar’la bağlantılı uyuşmazlıklarda <strong>Türkiye Cumhuriyeti hukuku</strong> uygulanır.
+            Tüketici sıfatıyla yapılan işlemlerde, tüketicinin yerleşim yerinin bulunduğu veya tüketici işleminin yapıldığı yerdeki
+            <strong>Tüketici Hakem Heyetleri</strong> ve <strong>Tüketici Mahkemeleri</strong> yetkilidir.
+            Tüketici sıfatı bulunmayan ihtilaflarda <strong>İstanbul Mahkemeleri ve İcra Daireleri</strong> yetkili kılınmıştır.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-20">
+        <h2>20. İletişim</h2>
+        <p>
+            Kullanım Koşulları ile ilgili tüm soru, talep ve şikâyetleriniz için Platform’daki <strong>destek ve iletişim</strong> kanallarını kullanabilirsiniz.
+            Talepleriniz, içeriğine bağlı olarak en geç 24 saat içerisinde değerlendirmeye alınır.
+        </p>
+        <div class="policy-footer-links">
+            <a href="{% url 'shop:gizlilik' %}"><i class="bi bi-shield-lock"></i> Gizlilik Politikası</a>
+            <a href="{% url 'shop:iade' %}"><i class="bi bi-arrow-counterclockwise"></i> İade Politikası</a>
+            <a href="{% url 'shop:sss' %}"><i class="bi bi-patch-question"></i> Sıkça Sorulan Sorular</a>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

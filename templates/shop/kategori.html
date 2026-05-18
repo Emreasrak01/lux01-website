@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load image_variants %}
+
+{% block title %}{{ kategori.name }} · {{ SITE_ADI|default:"Lux" }}{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3">
+    <div>
+        <span class="badge-soft mb-3 d-inline-block">Kategori</span>
+        <h1 class="h2 fw-bold mb-2 text-dark">{{ kategori.name }}</h1>
+        <p class="text-secondary mb-0">{{ kategori.name }} kategorisindeki tüm ürünler aşağıda listelenmiştir.</p>
+    </div>
+    <a href="{% url 'shop:anasayfa' %}" class="btn btn-outline-custom btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Ana Sayfaya Dön
+    </a>
+</div>
+
+{% if urunler %}
+<div class="row g-2 g-sm-3 g-lg-4">
+    {% for urun in urunler %}
+    <div class="col-6 col-lg-3 product-card">
+        <div class="card h-100 border-0 shadow-sm">
+            <a href="{{ urun.get_absolute_url }}" class="text-decoration-none">
+                <div class="product-card-img w-100 rounded-top d-flex align-items-center justify-content-center bg-light">
+                    {% if urun.image %}
+                    <img src="{{ urun.image|thumbnail_url:'520x270' }}" alt="{{ urun.name }}" class="w-100 h-100 object-fit-cover"
+                        width="520" height="270" loading="lazy" decoding="async" fetchpriority="low"
+                        sizes="(max-width: 575.98px) 50vw, (max-width: 991.98px) 50vw, 25vw">
+                    {% else %}
+                    <div style="background: linear-gradient(45deg, #2a475e, #171a21);"
+                        class="w-100 h-100 d-flex align-items-center justify-content-center">
+                        {% if kategori.icon_class %}
+                        <i class="bi {{ kategori.icon_class }} text-white opacity-50 fs-1"></i>
+                        {% else %}
+                        <i class="bi bi-box-seam text-white opacity-50 fs-1"></i>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+            <div class="card-body d-flex flex-column product-card-body">
+                <span class="text-primary fw-bold small mb-2 text-uppercase product-card-cat" style="letter-spacing: 0.5px;">
+                    {{ urun.category.name }}
+                </span>
+                <h2 class="h6 fw-bold mb-2 product-card-title">
+                    <a href="{{ urun.get_absolute_url }}" class="text-dark text-decoration-none hover-primary">{{ urun.name }}</a>
+                </h2>
+                <p class="text-secondary small flex-grow-1 mb-3 product-card-desc">{{ urun.description|truncatewords:15 }}</p>
+                <div class="d-flex justify-content-between align-items-center mt-auto product-card-footer flex-wrap gap-2">
+                    <div>
+                        <div class="fw-bold fs-5 text-dark product-card-price">₺{{ urun.price }}</div>
+                        {% if urun.stock > 0 %}
+                        <div class="text-success small fw-medium product-card-stock">
+                            <span
+                                style="display:inline-block; width:8px; height:8px; background-color:#38a169; border-radius:50%; margin-right:4px;"></span>
+                            Stokta Var
+                        </div>
+                        {% else %}
+                        <div class="text-danger small fw-medium product-card-stock">Stok Yok</div>
+                        {% endif %}
+                    </div>
+                    <a href="{{ urun.get_absolute_url }}"
+                        class="btn btn-primary-custom btn-sm px-3 shadow-none product-card-btn">İncele</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-5" aria-label="Kategori sayfaları">
+    <ul class="pagination justify-content-center flex-wrap gap-1">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Önceki">Önceki</a>
+        </li>
+        {% endif %}
+
+        {% for page_number in page_obj.paginator.page_range %}
+            {% if page_number == page_obj.number %}
+            <li class="page-item active" aria-current="page">
+                <span class="page-link">{{ page_number }}</span>
+            </li>
+            {% elif page_number >= page_obj.number|add:"-2" and page_number <= page_obj.number|add:"2" %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_number }}">{{ page_number }}</a>
+            </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Sonraki">Sonraki</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-box-seam fs-1 text-muted mb-3 d-block"></i>
+    <h3 class="h5 text-secondary">Bu kategoride henüz ürün bulunmuyor.</h3>
+    <p class="text-muted small">Yakında yeni ürünler eklenecektir.</p>
+    <a href="{% url 'shop:anasayfa' %}" class="btn btn-primary-custom mt-2">Ana Sayfaya Dön</a>
+</div>
+{% endif %}
+
+{% endblock %}

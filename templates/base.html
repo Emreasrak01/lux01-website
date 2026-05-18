@@ -1,0 +1,1795 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}{{ SITE_ADI|default:"Lux" }}{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/lux-favicon.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/lux-favicon.png' %}">
+    <meta name="theme-color" content="#1e3a8a">
+    <style>
+        /* Mobilde yatay kaydırma (overflow) engeli */
+        html {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
+        body {
+            background-color: #f8f9fc;
+            color: #2d3748;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
+        img,
+        video {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .site-footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 clamp(16px, 4vw, 32px);
+            box-sizing: border-box;
+        }
+
+        .site-footer-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr 1fr 1fr;
+            gap: 40px;
+            padding-bottom: 40px;
+            border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 991.98px) {
+            .site-footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 28px;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .site-footer-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+
+        a {
+            color: #4a5568;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        a:hover {
+            color: #3182ce;
+        }
+
+        .navbar {
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border-bottom: none;
+        }
+
+        .navbar-brand {
+            color: #1a202c !important;
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: -0.6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 0;
+        }
+
+        .navbar-brand .brand-mark {
+            width: 34px;
+            height: 34px;
+            display: inline-block;
+            flex-shrink: 0;
+            filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.25));
+            transition: transform 0.25s ease;
+        }
+
+        .navbar-brand:hover .brand-mark {
+            transform: rotate(-6deg) scale(1.04);
+        }
+
+        .navbar-brand .brand-text {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 1px;
+            line-height: 1;
+        }
+
+        .navbar-brand .brand-name {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+        }
+
+        .navbar-brand .brand-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #2563eb;
+            display: inline-block;
+            margin-left: 3px;
+            margin-bottom: 2px;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+        }
+
+        .nav-link {
+            color: #4a5568 !important;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            color: #3182ce !important;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: #cbd5e0;
+        }
+
+        /* Liste kartları: görünmeyen kartların düzen/paint maliyetini düşürür (mobil dahil) */
+        .product-card {
+            content-visibility: auto;
+            contain-intrinsic-size: 320px 480px;
+        }
+
+        /* Ürün kartı görsel alanı — ekran genişliğine göre */
+        .product-card-img {
+            height: 270px;
+            overflow: hidden;
+        }
+
+        .product-card-img--search {
+            height: 180px;
+        }
+
+        .product-card-body {
+            padding: 1.25rem;
+        }
+
+        @media (max-width: 991.98px) {
+            .product-card-img {
+                height: 200px;
+            }
+            .product-card-img--search {
+                height: 160px;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .product-card-img {
+                height: 170px;
+            }
+            .product-card-img--search {
+                height: 140px;
+            }
+            .product-card-body {
+                padding: 0.85rem 0.75rem 0.9rem;
+            }
+            .product-card .product-card-cat {
+                font-size: 0.65rem;
+                margin-bottom: 0.25rem !important;
+            }
+            .product-card .product-card-title {
+                font-size: 0.875rem;
+                line-height: 1.3;
+                margin-bottom: 0.5rem !important;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            .product-card .product-card-desc {
+                display: none;
+            }
+            .product-card .product-card-price {
+                font-size: 1rem !important;
+            }
+            .product-card .product-card-stock {
+                font-size: 0.7rem;
+            }
+            .product-card .product-card-footer {
+                gap: 0.4rem !important;
+            }
+            .product-card .product-card-btn {
+                padding: 5px 12px !important;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .product-card-img {
+                height: 150px;
+            }
+            .product-card-img--search {
+                height: 130px;
+            }
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #3182ce 0%, #2b6cb0 100%);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 10px 24px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(49, 130, 206, 0.2);
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(49, 130, 206, 0.3);
+            color: #ffffff;
+        }
+
+        .btn-outline-custom {
+            background-color: transparent;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 8px 22px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline-custom:hover {
+            background-color: #f7fafc;
+            border-color: #cbd5e0;
+            color: #2d3748;
+        }
+
+        .form-control-custom {
+            background-color: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 10px 20px;
+            color: #2d3748;
+            transition: all 0.2s ease;
+        }
+
+        .form-control-custom:focus {
+            background-color: #ffffff;
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.2);
+            outline: none;
+        }
+
+        .form-control-custom::placeholder {
+            color: #a0aec0;
+        }
+
+        .badge-soft {
+            background-color: #ebf8ff;
+            color: #3182ce;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 12px;
+            padding: 8px 0;
+        }
+
+        .dropdown-item {
+            padding: 8px 20px;
+            font-weight: 500;
+            color: #4a5568;
+            transition: background-color 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f7fafc;
+            color: #3182ce;
+        }
+
+        footer {
+            border-top: 1px solid #e2e8f0;
+            color: #718096;
+            background-color: #ffffff;
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
+        main {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
+        .navbar .container {
+            max-width: 100%;
+        }
+
+        /* ========== MOBİL: Profesyonel Off-Canvas Menü ========== */
+        .mobile-toggler {
+            display: none;
+            background: transparent;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .mobile-toggler:hover {
+            background: #f7fafc;
+            border-color: #cbd5e0;
+        }
+
+        .mobile-toggler::before,
+        .mobile-toggler::after,
+        .mobile-toggler span {
+            content: "";
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 2px;
+            background: #2d3748;
+            border-radius: 2px;
+            transition: all 0.25s ease;
+        }
+        .mobile-toggler::before { top: 14px; }
+        .mobile-toggler span    { top: 20px; }
+        .mobile-toggler::after  { top: 26px; }
+
+        .mobile-cart-fab {
+            display: none;
+            position: relative;
+            width: 42px;
+            height: 42px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            color: #2d3748;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .mobile-cart-fab:hover {
+            color: #2563eb;
+            border-color: #cbd5e0;
+            background: #f7fafc;
+        }
+        .mobile-cart-fab .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            background: #ef4444;
+            color: #fff;
+            border-radius: 999px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #fff;
+            line-height: 1;
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: min(360px, 86vw);
+            background: #fff;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.12);
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1080;
+            display: flex;
+            flex-direction: column;
+            visibility: hidden;
+        }
+        .mobile-menu.is-open {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        .mobile-menu-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+            z-index: 1070;
+            backdrop-filter: blur(2px);
+        }
+        .mobile-menu-backdrop.is-open {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.25s ease, visibility 0s;
+        }
+
+        body.mobile-menu-open {
+            overflow: hidden;
+        }
+
+        .mm-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #fff;
+        }
+
+        .mm-header-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .mm-close {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #fff;
+            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: background 0.2s ease;
+        }
+        .mm-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .mm-user-card {
+            margin: 14px 16px 0;
+            padding: 14px;
+            background: linear-gradient(135deg, #eff6ff 0%, #ecfeff 100%);
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .mm-user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+        .mm-user-info {
+            min-width: 0;
+            flex: 1;
+        }
+        .mm-user-info .mm-user-hello {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #4338ca;
+            font-weight: 700;
+            margin: 0;
+        }
+        .mm-user-info .mm-user-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mm-user-cta {
+            display: flex;
+            gap: 8px;
+            margin: 14px 16px 0;
+        }
+        .mm-user-cta a {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .mm-user-cta .mm-cta-primary {
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+            color: #fff;
+        }
+        .mm-user-cta .mm-cta-outline {
+            border: 1.5px solid #cbd5e0;
+            color: #2d3748;
+        }
+        .mm-user-cta a:hover {
+            transform: translateY(-1px);
+        }
+
+        .mm-search {
+            margin: 14px 16px 4px;
+            position: relative;
+        }
+        .mm-search input {
+            width: 100%;
+            padding: 11px 14px 11px 42px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+        .mm-search input:focus {
+            outline: none;
+            border-color: #3182ce;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15);
+        }
+        .mm-search i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        .mm-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 0 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .mm-section-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            font-weight: 700;
+            margin: 18px 20px 8px;
+        }
+
+        .mm-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 20px;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9375rem;
+            transition: background 0.15s ease, color 0.15s ease;
+            position: relative;
+        }
+        .mm-link:hover,
+        .mm-link:focus-visible {
+            background: #f1f5f9;
+            color: #2563eb;
+        }
+        .mm-link i.mm-link-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 1.05rem;
+            color: #2563eb;
+            flex-shrink: 0;
+        }
+        .mm-link .mm-link-arrow {
+            margin-left: auto;
+            color: #cbd5e0;
+            font-size: 1rem;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+        .mm-link:hover .mm-link-arrow {
+            color: #2563eb;
+            transform: translateX(2px);
+        }
+        .mm-link .mm-badge {
+            margin-left: auto;
+            background: #2563eb;
+            color: #fff;
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 22px;
+            text-align: center;
+        }
+
+        .mm-divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 12px 20px;
+        }
+
+        /* Mobil hiyerarşik kategori accordion */
+        .mm-cat-group { margin: 0; }
+        .mm-cat-toggle {
+            background: none;
+            border: 0;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+        }
+        .mm-cat-toggle-caret { transition: transform 0.2s ease; }
+        .mm-cat-group.open > .mm-cat-toggle .mm-cat-toggle-caret { transform: rotate(180deg); }
+        .mm-cat-group.open > .mm-cat-toggle {
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+        .mm-cat-children {
+            background: #f8fafc;
+            border-left: 3px solid #2563eb;
+            margin: 0 20px 6px;
+            border-radius: 0 8px 8px 0;
+            overflow: hidden;
+        }
+        .mm-cat-children[hidden] { display: none !important; }
+        .mm-cat-child {
+            padding-left: 14px !important;
+            font-size: 0.92rem;
+        }
+        .mm-cat-child .mm-link-icon { font-size: 0.95rem; }
+        .mm-cat-child--all { font-weight: 600; color: #1e3a8a; }
+
+        .mm-footer {
+            padding: 14px 20px 18px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-align: center;
+            background: #f8fafc;
+        }
+
+        .mm-footer-badges {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .mm-footer-badges span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .mm-footer-badges span i { color: #10b981; }
+
+        @media (max-width: 991.98px) {
+            .mobile-toggler { display: inline-block; }
+            .mobile-cart-fab { display: inline-flex; }
+            /* Bootstrap'in collapse menüsünü mobilde gizliyoruz; biz off-canvas kullanıyoruz */
+            .navbar-collapse { display: none !important; }
+            .navbar .navbar-toggler { display: none !important; }
+        }
+
+        /* Masaüstü (lg+) navbar düzeni — form sıkışmasın, butonlar küçük olsun */
+        @media (min-width: 992px) {
+            .navbar-collapse .w-lg-auto { width: auto !important; }
+            .navbar-collapse form { flex: 0 1 240px; }
+            .navbar-collapse .btn-sm-lg {
+                padding: 7px 16px !important;
+                font-size: 0.85rem !important;
+            }
+            .navbar .navbar-nav .nav-link { font-size: 0.92rem; }
+        }
+
+        /* Navbar canlı arama önizlemesi */
+        .nav-search-wrap { position: relative; }
+        .nav-search-preview {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 6px);
+            max-height: min(360px, 70vh);
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 16px 48px rgba(15, 23, 42, 0.14);
+            z-index: 1090;
+            -webkit-overflow-scrolling: touch;
+        }
+        .nav-search-preview--mobile { max-height: 240px; }
+        .nav-search-preview__row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            text-decoration: none;
+            color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.12s ease;
+        }
+        .nav-search-preview__row:last-of-type { border-bottom: none; }
+        .nav-search-preview__row:hover,
+        .nav-search-preview__row:focus-visible {
+            background: #f8fafc;
+            color: #1e40af;
+        }
+        .nav-search-preview__thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #f1f5f9;
+        }
+        .nav-search-preview__thumb--ph {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            color: #94a3b8;
+            font-size: 1.2rem;
+        }
+        .nav-search-preview__meta {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-search-preview__name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .nav-search-preview__price {
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .nav-search-preview__empty {
+            padding: 14px 16px;
+            font-size: 0.875rem;
+            color: #64748b;
+            text-align: center;
+        }
+        .nav-search-preview__all {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #2563eb;
+            text-decoration: none;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .nav-search-preview__all:hover { background: #f1f5f9; color: #1d4ed8; }
+
+        .mm-search-wrap {
+            margin: 14px 16px 4px;
+            position: relative;
+        }
+        .mm-search-wrap .mm-search { margin: 0; }
+
+        /* ============================================================
+           Hiyerarşik Kategori Menüsü (desktop)
+           Üst kategoriler düz listelenir, hover'da alt kategoriler açılır.
+           ============================================================ */
+
+        /* --- Navbar "Kategoriler" dropdown (hover ile açılan submenu) --- */
+        @media (min-width: 992px) {
+            .lux-cat-dropdown:hover > .dropdown-menu,
+            .lux-cat-dropdown:focus-within > .dropdown-menu { display: block; }
+        }
+        .lux-cat-menu {
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+            padding: 6px;
+            min-width: 240px;
+            z-index: 1080;
+        }
+        .lux-cat-menu .lux-cat-item { position: relative; }
+        .lux-cat-menu .dropdown-item {
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.92rem;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .lux-cat-menu .dropdown-item:hover,
+        .lux-cat-menu .dropdown-item:focus {
+            background-color: #eff6ff;
+            color: #1e3a8a;
+        }
+        .lux-cat-menu .lux-cat-chev { transition: transform 0.2s ease; }
+        .lux-cat-menu .has-submenu:hover > .dropdown-item .lux-cat-chev { transform: translateX(2px); }
+        .lux-cat-submenu {
+            display: none;
+            position: absolute;
+            top: -6px;
+            left: 100%;
+            margin-left: 4px;
+            min-width: 240px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+            padding: 6px;
+            background: #fff;
+            z-index: 1090;
+        }
+        @media (min-width: 992px) {
+            .lux-cat-menu .has-submenu:hover > .lux-cat-submenu,
+            .lux-cat-menu .has-submenu:focus-within > .lux-cat-submenu { display: block; }
+        }
+
+        /* --- Secondary kategori şeridi --- */
+        .secondary-cat-bar {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border-bottom: 1px solid #e5e7eb;
+            position: relative;
+            z-index: 1010;          /* navbar dropdown'unun (1080) altında kalmalı */
+        }
+        .secondary-cat-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+        }
+        .secondary-cat-item { position: relative; }
+        .secondary-cat-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #475569;
+            text-decoration: none;
+            border-radius: 0;
+            position: relative;
+            transition: color 0.18s ease, background-color 0.18s ease;
+        }
+        .secondary-cat-link i:first-child { color: #2563eb; transition: color 0.18s ease; }
+        .secondary-cat-link .secondary-cat-caret {
+            font-size: 0.7rem;
+            margin-left: 2px;
+            opacity: 0.7;
+            transition: transform 0.2s ease, opacity 0.18s ease;
+        }
+        .secondary-cat-link:hover {
+            color: #1e3a8a;
+            background-color: #eff6ff;
+        }
+        .secondary-cat-link:hover i:first-child { color: #1e3a8a; }
+        .secondary-cat-item.has-submenu:hover .secondary-cat-link,
+        .secondary-cat-item.has-submenu:focus-within .secondary-cat-link {
+            color: #1e3a8a;
+            background-color: #eff6ff;
+        }
+        .secondary-cat-item.has-submenu:hover .secondary-cat-caret,
+        .secondary-cat-item.has-submenu:focus-within .secondary-cat-caret {
+            transform: rotate(180deg);
+            opacity: 1;
+        }
+        /* Aktif item alt çizgisi */
+        .secondary-cat-link::after {
+            content: "";
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            bottom: 4px;
+            height: 2px;
+            background: linear-gradient(90deg, #2563eb, #6366f1);
+            border-radius: 2px;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.25s ease;
+        }
+        .secondary-cat-item:hover .secondary-cat-link::after,
+        .secondary-cat-item:focus-within .secondary-cat-link::after { transform: scaleX(1); }
+
+        /* Mega-menu paneli (alt kategoriler) */
+        .secondary-cat-mega {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translate(-50%, 8px);
+            min-width: 360px;
+            max-width: 720px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+            z-index: 1050;
+        }
+        .secondary-cat-item:hover .secondary-cat-mega,
+        .secondary-cat-item:focus-within .secondary-cat-mega {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translate(-50%, 0);
+            transition-delay: 0s;
+        }
+        .secondary-cat-mega-inner {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+            padding: 14px 16px;
+        }
+        .secondary-cat-mega-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #1e3a8a;
+            font-weight: 700;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .secondary-cat-mega-header i { color: #2563eb; }
+        .secondary-cat-mega-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 4px 10px;
+        }
+        @media (min-width: 1200px) {
+            .secondary-cat-mega { min-width: 460px; }
+            .secondary-cat-mega-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        .secondary-cat-mega-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            font-size: 0.88rem;
+            color: #334155;
+            text-decoration: none;
+            border-radius: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .secondary-cat-mega-link i { color: #94a3b8; }
+        .secondary-cat-mega-link:hover {
+            background-color: #eff6ff;
+            color: #1e3a8a;
+        }
+        .secondary-cat-mega-link:hover i { color: #2563eb; }
+        .secondary-cat-mega-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .secondary-cat-mega-all {
+            font-size: 0.82rem;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: gap 0.18s ease;
+        }
+        .secondary-cat-mega-all:hover { gap: 8px; color: #1e3a8a; }
+
+        /* ========== WhatsApp Sabit Grup Butonu ========== */
+.whatsapp-float {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 31px;
+    text-decoration: none;
+    box-shadow: 0 14px 30px rgba(37, 211, 102, 0.35);
+    z-index: 1060;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+}
+
+.whatsapp-float::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: inherit;
+    background: rgba(37, 211, 102, 0.16);
+    z-index: -1;
+    animation: whatsapp-pulse 2.2s ease-out infinite;
+}
+
+.whatsapp-float:hover,
+.whatsapp-float:focus-visible {
+    color: #ffffff;
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 18px 36px rgba(37, 211, 102, 0.45);
+}
+
+.whatsapp-float:focus-visible {
+    outline: 3px solid rgba(37, 211, 102, 0.28);
+    outline-offset: 4px;
+}
+
+.whatsapp-float__label {
+    position: absolute;
+    right: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%) translateX(8px);
+    background: #111827;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    padding: 9px 12px;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.whatsapp-float__label::after {
+    content: "";
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 6px 0 6px 6px;
+    border-style: solid;
+    border-color: transparent transparent transparent #111827;
+}
+
+.whatsapp-float:hover .whatsapp-float__label,
+.whatsapp-float:focus-visible .whatsapp-float__label {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+}
+
+body.mobile-menu-open .whatsapp-float {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px) scale(0.92);
+}
+
+@keyframes whatsapp-pulse {
+    0% {
+        transform: scale(0.86);
+        opacity: 0.65;
+    }
+
+    70% {
+        transform: scale(1.18);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1.18);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .whatsapp-float {
+        right: 16px;
+        bottom: 16px;
+        width: 54px;
+        height: 54px;
+        font-size: 28px;
+    }
+
+    .whatsapp-float__label {
+        display: none;
+    }
+}
+    </style>
+    <!-- Google Fonts for Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'shop:anasayfa' %}" aria-label="{{ SITE_ADI|default:'Lux' }} ana sayfa">
+                <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="brandGradLight" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                            <stop offset="0" stop-color="#3b82f6"/>
+                            <stop offset="0.55" stop-color="#2563eb"/>
+                            <stop offset="1" stop-color="#1e3a8a"/>
+                        </linearGradient>
+                        <linearGradient id="brandLLight" x1="14" y1="10" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+                            <stop offset="0" stop-color="#ffffff"/>
+                            <stop offset="1" stop-color="#dbeafe"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="36" height="36" rx="9" fill="url(#brandGradLight)"/>
+                    <path d="M2 11 A9 9 0 0 1 11 2 H29 A9 9 0 0 1 38 11 V20 L2 20 Z" fill="white" fill-opacity="0.08"/>
+                    <path d="M14 10.5 V27.5 H27 V23.5 H18 V10.5 Z" fill="url(#brandLLight)"/>
+                    <path d="M30 8.5 L30.9 11.1 L33.5 12 L30.9 12.9 L30 15.5 L29.1 12.9 L26.5 12 L29.1 11.1 Z" fill="#ffffff" fill-opacity="0.95"/>
+                    <circle cx="32.5" cy="6" r="0.9" fill="#ffffff" fill-opacity="0.85"/>
+                </svg>
+                <span class="brand-text">
+                    <span class="brand-name">{{ SITE_ADI|default:"Lux" }}</span>
+                    <span class="brand-dot"></span>
+                </span>
+            </a>
+            <!-- Mobil sağ üst aksiyon kümesi (sadece <992px) -->
+            <div class="d-flex d-lg-none align-items-center gap-2 ms-auto">
+                <a href="{% url 'cart:detay' %}" class="mobile-cart-fab" aria-label="Sepetim">
+                    <i class="bi bi-bag"></i>
+                    {% if sepet_urun_sayisi %}
+                    <span class="cart-count">{{ sepet_urun_sayisi }}</span>
+                    {% endif %}
+                </a>
+                <button id="mobileMenuOpen" class="mobile-toggler" type="button" aria-label="Menüyü aç" aria-controls="mobileMenu" aria-expanded="false">
+                    <span></span>
+                </button>
+            </div>
+
+            <button class="navbar-toggler border-0 d-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'shop:anasayfa' %}">Ana Sayfa</a></li>
+
+                    <!-- Kategoriler Dropdown (hiyerarşik, hover submenu) -->
+                    <li class="nav-item dropdown lux-cat-dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            Kategoriler
+                        </a>
+                        <ul class="dropdown-menu lux-cat-menu" aria-labelledby="navbarDropdown">
+                            {% for kategori in top_categories %}
+                            <li class="lux-cat-item {% if kategori.has_children %}has-submenu{% endif %}">
+                                <a class="dropdown-item d-flex align-items-center justify-content-between gap-2"
+                                    href="{{ kategori.get_absolute_url }}">
+                                    <span class="d-inline-flex align-items-center gap-2">
+                                        <i class="bi {{ kategori.icon_class|default:'bi-tag-fill' }} text-primary"
+                                            style="width: 18px; text-align: center;"></i>
+                                        <span>{{ kategori.name }}</span>
+                                    </span>
+                                    {% if kategori.has_children %}
+                                    <i class="bi bi-chevron-right small text-muted lux-cat-chev"></i>
+                                    {% endif %}
+                                </a>
+                                {% if kategori.has_children %}
+                                <ul class="dropdown-menu lux-cat-submenu">
+                                    <li>
+                                        <h6 class="dropdown-header text-uppercase text-muted small">{{ kategori.name }}
+                                        </h6>
+                                    </li>
+                                    {% for alt in kategori.children.all %}
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2"
+                                            href="{{ alt.get_absolute_url }}">
+                                            <i class="bi {{ alt.icon_class|default:'bi-dot' }} text-secondary"
+                                                style="width: 18px; text-align: center;"></i>
+                                            <span>{{ alt.name }}</span>
+                                        </a>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                                {% endif %}
+                            </li>
+                            {% empty %}
+                            <li>
+                                <span class="dropdown-item text-muted small">Henüz kategori eklenmemiş.</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link" href="{% url 'cart:detay' %}">Sepetim <span
+                                class="badge bg-primary rounded-pill ms-1">{{ sepet_urun_sayisi|default:0 }}</span></a>
+                    </li>
+                </ul>
+                <div class="nav-search-wrap d-flex me-lg-3 mb-3 mb-lg-0 w-100 w-lg-auto"
+                    style="max-width: 280px; min-width: 0;">
+                    <form class="d-flex flex-grow-1" style="min-width: 0;" method="get" action="{% url 'shop:arama' %}">
+                        <input name="q" id="navSearchInputDesktop"
+                            class="form-control form-control-custom flex-grow-1 js-nav-search-input" style="min-width: 0;"
+                            type="search" placeholder="Ara..." autocomplete="off" autocapitalize="off" spellcheck="false"
+                            aria-autocomplete="list" aria-controls="navSearchPreviewDesktop"
+                            data-nav-search-preview="navSearchPreviewDesktop">
+                    </form>
+                    <div id="navSearchPreviewDesktop" class="nav-search-preview" hidden role="listbox"
+                        aria-label="Arama önerileri"></div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 w-100 w-lg-auto justify-content-lg-end align-items-lg-center">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:panel' %}" class="btn btn-primary-custom btn-sm-lg">Panel</a>
+                    <a href="{% url 'accounts:cikis' %}" class="btn btn-outline-custom btn-sm-lg">Çıkış</a>
+                    {% else %}
+                    <a href="{% url 'accounts:giris' %}" class="btn btn-outline-custom btn-sm-lg">Giriş</a>
+                    <a href="{% url 'accounts:kayit' %}" class="btn btn-primary-custom btn-sm-lg">Kayıt Ol</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Secondary Category Navbar (sadece üst kategoriler, hover'da children paneli) -->
+    {% if top_categories %}
+    <div class="d-none d-lg-block secondary-cat-bar">
+        <div class="container">
+            <ul class="secondary-cat-list">
+                {% for kategori in top_categories %}
+                <li class="secondary-cat-item {% if kategori.has_children %}has-submenu{% endif %}">
+                    <a href="{{ kategori.get_absolute_url }}" class="secondary-cat-link" title="{{ kategori.name }}">
+                        <i class="bi {{ kategori.icon_class|default:'bi-tag-fill' }}"></i>
+                        <span>{{ kategori.name }}</span>
+                        {% if kategori.has_children %}
+                        <i class="bi bi-chevron-down secondary-cat-caret"></i>
+                        {% endif %}
+                    </a>
+                    {% if kategori.has_children %}
+                    <div class="secondary-cat-mega" role="menu">
+                        <div class="secondary-cat-mega-inner">
+                            <div class="secondary-cat-mega-header">
+                                <i class="bi {{ kategori.icon_class|default:'bi-tag-fill' }}"></i>
+                                <span>{{ kategori.name }}</span>
+                            </div>
+                            <div class="secondary-cat-mega-grid">
+                                {% for alt in kategori.children.all %}
+                                <a class="secondary-cat-mega-link" href="{{ alt.get_absolute_url }}">
+                                    <i class="bi {{ alt.icon_class|default:'bi-dot' }}"></i>
+                                    <span>{{ alt.name }}</span>
+                                </a>
+                                {% endfor %}
+                            </div>
+                            <div class="secondary-cat-mega-footer">
+                                <a href="{{ kategori.get_absolute_url }}" class="secondary-cat-mega-all">
+                                    Tümünü gör <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==================== Mobil Off-Canvas Menü ==================== -->
+    <div id="mobileMenuBackdrop" class="mobile-menu-backdrop" aria-hidden="true"></div>
+    <aside id="mobileMenu" class="mobile-menu" aria-label="Mobil menü" aria-hidden="true">
+        <div class="mm-header">
+            <a class="mm-header-brand" href="{% url 'shop:anasayfa' %}">
+                <svg width="32" height="32" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="mmBrandGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                            <stop offset="0" stop-color="#60a5fa"/>
+                            <stop offset="1" stop-color="#1e40af"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="36" height="36" rx="9" fill="url(#mmBrandGrad)"/>
+                    <path d="M14 10.5 V27.5 H27 V23.5 H18 V10.5 Z" fill="#ffffff"/>
+                    <path d="M30 8.5 L30.9 11.1 L33.5 12 L30.9 12.9 L30 15.5 L29.1 12.9 L26.5 12 L29.1 11.1 Z" fill="#ffffff"/>
+                </svg>
+                {{ SITE_ADI|default:"Lux" }}
+            </a>
+            <button id="mobileMenuClose" class="mm-close" type="button" aria-label="Menüyü kapat">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        {% if user.is_authenticated %}
+        <div class="mm-user-card">
+            <div class="mm-user-avatar">{{ user.username|first|upper }}</div>
+            <div class="mm-user-info">
+                <p class="mm-user-hello">Hoş geldiniz</p>
+                <p class="mm-user-name">{{ user.first_name|default:user.username }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="mm-user-cta">
+            <a href="{% url 'accounts:giris' %}" class="mm-cta-outline">Giriş Yap</a>
+            <a href="{% url 'accounts:kayit' %}" class="mm-cta-primary">Kayıt Ol</a>
+        </div>
+        {% endif %}
+        
+        <div class="nav-search-wrap mm-search-wrap">
+        <form class="mm-search" method="get" action="{% url 'shop:arama' %}" role="search">
+            <i class="bi bi-search"></i>
+            <input name="q" id="navSearchInputMobile" type="search" class="js-nav-search-input"
+                placeholder="Oyun veya hizmet ara..." aria-label="Ara" autocomplete="off" autocapitalize="off"
+                spellcheck="false" aria-autocomplete="list" aria-controls="navSearchPreviewMobile"
+                data-nav-search-preview="navSearchPreviewMobile">
+        </form>
+        <div id="navSearchPreviewMobile" class="nav-search-preview nav-search-preview--mobile" hidden role="listbox"
+            aria-label="Arama önerileri"></div>
+        </div>
+
+        <nav class="mm-body" aria-label="Mobil menü içeriği">
+            <a class="mm-link" href="{% url 'shop:anasayfa' %}">
+                <i class="bi bi-house-door-fill mm-link-icon"></i>
+                Ana Sayfa
+                <i class="bi bi-chevron-right mm-link-arrow"></i>
+            </a>
+            <a class="mm-link" href="{% url 'cart:detay' %}">
+                <i class="bi bi-bag-fill mm-link-icon"></i>
+                Sepetim
+                {% if sepet_urun_sayisi %}
+                <span class="mm-badge">{{ sepet_urun_sayisi }}</span>
+                {% else %}
+                <i class="bi bi-chevron-right mm-link-arrow"></i>
+                {% endif %}
+            </a>
+
+            <div class="mm-section-title">Kategoriler</div>
+            {% for kategori in top_categories %}
+                {% if kategori.has_children %}
+                <div class="mm-cat-group" data-mm-cat>
+                    <button type="button" class="mm-link mm-cat-toggle" data-mm-cat-toggle aria-expanded="false">
+                        <i class="bi {{ kategori.icon_class|default:'bi-tag-fill' }} mm-link-icon"></i>
+                        <span class="mm-cat-toggle-name">{{ kategori.name }}</span>
+                        <i class="bi bi-chevron-down mm-link-arrow mm-cat-toggle-caret"></i>
+                    </button>
+                    <div class="mm-cat-children" hidden>
+                        <a class="mm-link mm-cat-child mm-cat-child--all" href="{{ kategori.get_absolute_url }}">
+                            <i class="bi bi-grid mm-link-icon"></i>
+                            Tüm {{ kategori.name }}
+                            <i class="bi bi-chevron-right mm-link-arrow"></i>
+                        </a>
+                        {% for alt in kategori.children.all %}
+                        <a class="mm-link mm-cat-child" href="{{ alt.get_absolute_url }}">
+                            <i class="bi {{ alt.icon_class|default:'bi-dot' }} mm-link-icon"></i>
+                            {{ alt.name }}
+                            <i class="bi bi-chevron-right mm-link-arrow"></i>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <a class="mm-link" href="{{ kategori.get_absolute_url }}">
+                    <i class="bi {{ kategori.icon_class|default:'bi-tag-fill' }} mm-link-icon"></i>
+                    {{ kategori.name }}
+                    <i class="bi bi-chevron-right mm-link-arrow"></i>
+                </a>
+                {% endif %}
+            {% endfor %}
+
+            <div class="mm-divider"></div>
+
+            {% if user.is_authenticated %}
+            <a class="mm-link" href="{% url 'accounts:panel' %}">
+                <i class="bi bi-person-circle mm-link-icon"></i>
+                Hesabım / Panel
+                <i class="bi bi-chevron-right mm-link-arrow"></i>
+            </a>
+            <a class="mm-link" href="{% url 'accounts:cikis' %}">
+                <i class="bi bi-box-arrow-right mm-link-icon"></i>
+                Çıkış Yap
+                <i class="bi bi-chevron-right mm-link-arrow"></i>
+            </a>
+            {% endif %}
+            
+            <div class="mm-section-title">Destek</div>
+            <a class="mm-link" href="{% url 'shop:sss' %}">
+                <i class="bi bi-patch-question-fill mm-link-icon"></i>
+                Sıkça Sorulan Sorular
+                <i class="bi bi-chevron-right mm-link-arrow"></i>
+            </a>
+            <a class="mm-link" href="{% url 'shop:iade' %}">
+                <i class="bi bi-arrow-counterclockwise mm-link-icon"></i>
+                İade Politikası
+                <i class="bi bi-chevron-right mm-link-arrow"></i>
+            </a>
+            <a class="mm-link" href="{% url 'shop:kullanım' %}">
+                <i class="bi bi-file-text-fill mm-link-icon"></i>
+                Kullanım Koşulları
+                <i class="bi bi-chevron-right mm-link-arrow"></i>
+            </a>
+            <a class="mm-link" href="{% url 'shop:gizlilik' %}">
+                <i class="bi bi-shield-lock-fill mm-link-icon"></i>
+                Gizlilik Politikası
+                <i class="bi bi-chevron-right mm-link-arrow"></i>
+            </a>
+        </nav>
+
+        <div class="mm-footer">
+            <div class="mm-footer-badges">
+                <span><i class="bi bi-circle-fill" style="font-size:6px;"></i>Anında Teslimat</span>
+                <span><i class="bi bi-shield-check"></i>Güvenli Ödeme</span>
+                <span><i class="bi bi-headset"></i>7/24 Destek</span>
+            </div>
+            © 2026 {{ SITE_ADI|default:"Lux" }}
+        </div>
+    </aside>
+
+    <main class="py-5">
+        <div class="container">
+            {% if messages %}
+            <div class="mb-3">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+<footer style="background: #1a1a2e; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; padding: 48px 0 0 0; width: 100%; box-sizing: border-box;">
+  <div class="site-footer-inner">
+    
+    <!-- Top Grid -->
+    <div class="site-footer-grid">
+      
+      <!-- Brand -->
+      <div>
+        <div style="display:inline-flex; align-items:center; gap:10px; margin-bottom: 14px;">
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="filter: drop-shadow(0 4px 12px rgba(59,130,246,0.4));">
+            <defs>
+              <linearGradient id="brandGradDark" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#60a5fa"/>
+                <stop offset="0.55" stop-color="#3b82f6"/>
+                <stop offset="1" stop-color="#1e40af"/>
+              </linearGradient>
+              <linearGradient id="brandLDark" x1="14" y1="10" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset="1" stop-color="#e0e7ff"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="36" height="36" rx="9" fill="url(#brandGradDark)"/>
+            <path d="M2 11 A9 9 0 0 1 11 2 H29 A9 9 0 0 1 38 11 V20 L2 20 Z" fill="white" fill-opacity="0.1"/>
+            <path d="M14 10.5 V27.5 H27 V23.5 H18 V10.5 Z" fill="url(#brandLDark)"/>
+            <path d="M30 8.5 L30.9 11.1 L33.5 12 L30.9 12.9 L30 15.5 L29.1 12.9 L26.5 12 L29.1 11.1 Z" fill="#ffffff"/>
+            <circle cx="32.5" cy="6" r="0.9" fill="#ffffff" fill-opacity="0.9"/>
+          </svg>
+          <span style="font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.6px; line-height: 1; display:inline-flex; align-items:baseline;">
+            {{ SITE_ADI|default:"Lux" }}
+            <span style="width:6px; height:6px; border-radius:50%; background:#3b82f6; display:inline-block; margin-left:4px; margin-bottom:2px; box-shadow:0 0 0 3px rgba(59,130,246,0.25);"></span>
+          </span>
+        </div>
+        <p style="font-size: 13px; color: #9ca3af; line-height: 1.7; margin: 0 0 20px 0; max-width: 240px;">
+          İhtiyacınız olan tüm dijital servisler tek bir yerde. Güvenli ödeme, anında teslimat.
+        </p>
+        <div style="display: flex; gap: 10px;">
+          <a href="#" style="width:36px; height:36px; border-radius:8px; background:rgba(255,255,255,0.07); border:0.5px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center; text-decoration:none;">
+            <svg width="16" height="16" fill="#9ca3af" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53A4.48 4.48 0 0 0 22.43.36a9 9 0 0 1-2.88 1.1A4.52 4.52 0 0 0 11.38 8a12.83 12.83 0 0 1-9.3-4.71 4.52 4.52 0 0 0 1.4 6.03A4.49 4.49 0 0 1 1 8.69v.06a4.52 4.52 0 0 0 3.62 4.43 4.54 4.54 0 0 1-2.04.08 4.52 4.52 0 0 0 4.22 3.13A9.06 9.06 0 0 1 0 17.54 12.8 12.8 0 0 0 6.92 20c8.3 0 12.85-6.88 12.85-12.85 0-.2 0-.39-.01-.58A9.17 9.17 0 0 0 23 3z"/></svg>
+          </a>
+          <a href="#" style="width:36px; height:36px; border-radius:8px; background:rgba(255,255,255,0.07); border:0.5px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center; text-decoration:none;">
+            <svg width="16" height="16" fill="#9ca3af" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <a href="#" style="width:36px; height:36px; border-radius:8px; background:rgba(255,255,255,0.07); border:0.5px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center; text-decoration:none;">
+            <svg width="16" height="16" fill="#9ca3af" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.01a8.27 8.27 0 0 0 4.83 1.55V7.13a4.85 4.85 0 0 1-1.06-.44z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Kategoriler -->
+      <div>
+        <h4 style="font-size:13px; font-weight:600; color:#fff; text-transform:uppercase; letter-spacing:0.08em; margin:0 0 16px 0;">Kategoriler</h4>
+        <ul style="list-style:none; padding:0; margin:0;">
+          <li style="margin-bottom:10px;"><a href="{% url 'shop:kategori' 'steam' %}" style="font-size:13px; color:#9ca3af; text-decoration:none; display:flex; align-items:center; gap:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#3b82f6;flex-shrink:0;display:inline-block;"></span><i class="bi bi-steam me-1"></i>Steam</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'shop:kategori' 'instagram' %}" style="font-size:13px; color:#9ca3af; text-decoration:none; display:flex; align-items:center; gap:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#3b82f6;flex-shrink:0;display:inline-block;"></span><i class="bi bi-instagram me-1 text-danger"></i>Instagram</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'shop:kategori' 'tiktok' %}" style="font-size:13px; color:#9ca3af; text-decoration:none; display:flex; align-items:center; gap:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#3b82f6;flex-shrink:0;display:inline-block;"></span><i class="bi bi-tiktok me-1"></i>TikTok</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'shop:kategori' 'youtube' %}" style="font-size:13px; color:#9ca3af; text-decoration:none; display:flex; align-items:center; gap:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#3b82f6;flex-shrink:0;display:inline-block;"></span><i class="bi bi-youtube me-1 text-danger"></i>YouTube</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'shop:kategori' 'twitter' %}" style="font-size:13px; color:#9ca3af; text-decoration:none; display:flex; align-items:center; gap:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#3b82f6;flex-shrink:0;display:inline-block;"></span><i class="bi bi-twitter-x me-1"></i>Twitter</a></li>
+        </ul>
+      </div>
+
+      <!-- Hızlı Erişim -->
+      <div>
+        <h4 style="font-size:13px; font-weight:600; color:#fff; text-transform:uppercase; letter-spacing:0.08em; margin:0 0 16px 0;">Hızlı Erişim</h4>
+        <ul style="list-style:none; padding:0; margin:0;">
+          <li style="margin-bottom:10px;"><a href="{% url 'shop:anasayfa' %}" style="font-size:13px; color:#9ca3af; text-decoration:none;">Ana Sayfa</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'shop:anasayfa' %}" style="font-size:13px; color:#9ca3af; text-decoration:none;">Kategoriler</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'cart:detay' %}" style="font-size:13px; color:#9ca3af; text-decoration:none;">Sepetim</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'accounts:panel' %}" style="font-size:13px; color:#9ca3af; text-decoration:none;">Panel</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'accounts:giris' %}" style="font-size:13px; color:#9ca3af; text-decoration:none;">Giriş Yap</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'accounts:kayit' %}" style="font-size:13px; color:#9ca3af; text-decoration:none;">Kayıt Ol</a></li>
+        </ul>
+      </div>
+
+      <!-- Destek -->
+      <div>
+        <h4 style="font-size:13px; font-weight:600; color:#fff; text-transform:uppercase; letter-spacing:0.08em; margin:0 0 16px 0;">Destek</h4>
+        <ul style="list-style:none; padding:0; margin:0;">
+          <li style="margin-bottom:10px;"><a href="{% url 'shop:sss' %}" style="font-size:13px; color:#9ca3af; text-decoration:none;">Sıkça Sorulan Sorular</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'shop:gizlilik' %}" style="font-size:13px; color:#9ca3af; text-decoration:none;">Gizlilik Politikası</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'shop:kullanım' %}" style="font-size:13px; color:#9ca3af; text-decoration:none;">Kullanım Koşulları</a></li>
+          <li style="margin-bottom:10px;"><a href="{% url 'shop:iade' %}" style="font-size:13px; color:#9ca3af; text-decoration:none;">İade Politikası</a></li>
+          <li style="margin-bottom:10px;"><a href="#" style="font-size:13px; color:#9ca3af; text-decoration:none;">Bize Ulaşın</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:20px 0; flex-wrap:wrap; gap:12px;">
+      <p style="font-size:12px; color:#6b7280; margin:0;">© 2026 {{ SITE_ADI|default:"Lux" }}. Tüm hakları saklıdır.</p>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(16,185,129,0.1); border:0.5px solid rgba(16,185,129,0.25); border-radius:6px; padding:4px 10px; font-size:11px; color:#10b981;">
+          <span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span>Anında Teslimat
+        </span>
+        <span style="background:rgba(255,255,255,0.07); border:0.5px solid rgba(255,255,255,0.1); border-radius:6px; padding:4px 10px; font-size:11px; color:#9ca3af;">Güvenli Ödeme</span>
+        <span style="background:rgba(255,255,255,0.07); border:0.5px solid rgba(255,255,255,0.1); border-radius:6px; padding:4px 10px; font-size:11px; color:#9ca3af;">7/24 Destek</span>
+      </div>
+    </div>
+
+  </div>
+</footer>
+<a href="https://chat.whatsapp.com/CRz0NL5tNwdFm263b8db5Q"
+   class="whatsapp-float"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="WhatsApp grubuna katıl">
+    <span class="whatsapp-float__label">WhatsApp Grubu</span>
+    <i class="bi bi-whatsapp" aria-hidden="true"></i>
+</a>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        var apiUrl = "{% url 'shop:arama_onizleme' %}";
+        var aramaUrl = "{% url 'shop:arama' %}";
+        var debounceMs = 280;
+        var controllers = {};
+
+        function escapeHtml(s) {
+            var d = document.createElement("div");
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        function hidePanel(panel) {
+            panel.hidden = true;
+            panel.innerHTML = "";
+        }
+
+        function renderPreview(panel, results, query) {
+            if (!results.length) {
+                panel.innerHTML = '<div class="nav-search-preview__empty">Ürün bulunamadı</div>';
+                panel.hidden = false;
+                return;
+            }
+            var aramaFull = aramaUrl + "?q=" + encodeURIComponent(query);
+            var html = "";
+            for (var i = 0; i < results.length; i++) {
+                var r = results[i];
+                var thumb = r.thumb
+                    ? '<img src="' + escapeHtml(r.thumb) + '" alt="" class="nav-search-preview__thumb" width="44" height="44" loading="lazy" decoding="async">'
+                    : '<span class="nav-search-preview__thumb nav-search-preview__thumb--ph" aria-hidden="true"><i class="bi bi-box-seam"></i></span>';
+                html += '<a role="option" class="nav-search-preview__row" href="' + escapeHtml(r.url) + '">' + thumb +
+                    '<span class="nav-search-preview__meta"><span class="nav-search-preview__name">' + escapeHtml(r.name) + "</span>" +
+                    '<span class="nav-search-preview__price">₺' + escapeHtml(r.price) + "</span></span></a>";
+            }
+            html += '<a class="nav-search-preview__all" href="' + escapeHtml(aramaFull) + '">Tüm sonuçları gör <i class="bi bi-arrow-right"></i></a>';
+            panel.innerHTML = html;
+            panel.hidden = false;
+        }
+
+        function bindInput(input) {
+            var panelId = input.getAttribute("data-nav-search-preview");
+            if (!panelId) return;
+            var panel = document.getElementById(panelId);
+            if (!panel) return;
+
+            var localTimer = null;
+
+            function runFetch() {
+                var q = input.value.trim();
+                clearTimeout(localTimer);
+                if (controllers[panelId]) {
+                    controllers[panelId].abort();
+                }
+                if (q.length < 2) {
+                    hidePanel(panel);
+                    return;
+                }
+                localTimer = setTimeout(function () {
+                    controllers[panelId] = new AbortController();
+                    fetch(apiUrl + "?q=" + encodeURIComponent(q), {
+                        signal: controllers[panelId].signal,
+                        headers: { Accept: "application/json" },
+                    })
+                        .then(function (res) {
+                            if (!res.ok) throw new Error("bad status");
+                            return res.json();
+                        })
+                        .then(function (data) {
+                            renderPreview(panel, data.results || [], q);
+                        })
+                        .catch(function (err) {
+                            if (err.name === "AbortError") return;
+                        });
+                }, debounceMs);
+            }
+
+            input.addEventListener("input", runFetch);
+            input.addEventListener("focus", runFetch);
+            input.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") hidePanel(panel);
+            });
+        }
+
+        document.addEventListener("click", function (e) {
+            if (e.target.closest(".nav-search-wrap")) return;
+            document.querySelectorAll(".nav-search-preview").forEach(hidePanel);
+        });
+
+        document.querySelectorAll(".js-nav-search-input").forEach(bindInput);
+    })();
+</script>
+<script>
+    (function () {
+        const menu = document.getElementById('mobileMenu');
+        const backdrop = document.getElementById('mobileMenuBackdrop');
+        const openBtn = document.getElementById('mobileMenuOpen');
+        const closeBtn = document.getElementById('mobileMenuClose');
+        if (!menu || !backdrop || !openBtn || !closeBtn) return;
+
+        let lastFocus = null;
+
+        function openMenu() {
+            lastFocus = document.activeElement;
+            menu.classList.add('is-open');
+            backdrop.classList.add('is-open');
+            menu.setAttribute('aria-hidden', 'false');
+            openBtn.setAttribute('aria-expanded', 'true');
+            document.body.classList.add('mobile-menu-open');
+            // İlk odaklanılabilir öğeye odaklan
+            setTimeout(function () {
+                const firstFocusable = menu.querySelector('a, button, input');
+                if (firstFocusable) firstFocusable.focus();
+            }, 250);
+        }
+
+        function closeMenu() {
+            menu.classList.remove('is-open');
+            backdrop.classList.remove('is-open');
+            menu.setAttribute('aria-hidden', 'true');
+            openBtn.setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('mobile-menu-open');
+            if (lastFocus && typeof lastFocus.focus === 'function') {
+                lastFocus.focus();
+            }
+        }
+
+        openBtn.addEventListener('click', openMenu);
+        closeBtn.addEventListener('click', closeMenu);
+        backdrop.addEventListener('click', closeMenu);
+
+        // ESC ile kapat
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && menu.classList.contains('is-open')) {
+                closeMenu();
+            }
+        });
+
+        // Menüdeki bir linke tıklanınca menüyü kapat
+        menu.querySelectorAll('a').forEach(function (a) {
+            a.addEventListener('click', function () {
+                // Aynı sayfa içi # bağlantı değilse kapat
+                closeMenu();
+            });
+        });
+
+        // Mobil kategori accordion (üst kategori → alt kategoriler)
+        menu.querySelectorAll('[data-mm-cat-toggle]').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const group = btn.closest('[data-mm-cat]');
+                if (!group) return;
+                const panel = group.querySelector('.mm-cat-children');
+                if (!panel) return;
+                const isOpen = group.classList.toggle('open');
+                btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                if (isOpen) {
+                    panel.removeAttribute('hidden');
+                } else {
+                    panel.setAttribute('hidden', '');
+                }
+            });
+        });
+
+        // Ekran lg üstüne büyürse menüyü kapat (oryantasyon değişimi vb.)
+        const mq = window.matchMedia('(min-width: 992px)');
+        mq.addEventListener('change', function (e) {
+            if (e.matches && menu.classList.contains('is-open')) closeMenu();
+        });
+
+        // Basit swipe-to-close (sağa kaydırma)
+        let touchStartX = null;
+        menu.addEventListener('touchstart', function (e) {
+            if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+        }, { passive: true });
+        menu.addEventListener('touchmove', function (e) {
+            if (touchStartX === null) return;
+            const dx = e.touches[0].clientX - touchStartX;
+            if (dx > 70) {
+                closeMenu();
+                touchStartX = null;
+            }
+        }, { passive: true });
+    })();
+</script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+
+

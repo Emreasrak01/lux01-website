@@ -1,0 +1,698 @@
+{% extends "base.html" %}
+
+{% block title %}Sıkça Sorulan Sorular · {{ SITE_ADI|default:"Lux" }}{% endblock %}
+
+{% block content %}
+
+<style>
+.faq-wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 48px 20px 72px;
+}
+
+.faq-hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #3182ce 60%, #2563eb 100%);
+    border-radius: 20px;
+    padding: 44px 36px;
+    color: #fff;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 18px 32px -18px rgba(30, 58, 138, 0.55);
+}
+
+.faq-hero::after {
+    content: "";
+    position: absolute;
+    right: -80px;
+    top: -80px;
+    width: 260px;
+    height: 260px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+    filter: blur(2px);
+}
+
+.faq-hero h1 {
+    font-size: clamp(1.6rem, 3.4vw, 2.1rem);
+    font-weight: 700;
+    margin: 0 0 10px 0;
+    letter-spacing: -0.02em;
+}
+
+.faq-hero p {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.92);
+    max-width: 640px;
+}
+
+.faq-hero .faq-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    backdrop-filter: blur(6px);
+}
+
+.faq-search {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+    padding: 6px 8px 6px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.faq-search i {
+    color: #94a3b8;
+    font-size: 1.1rem;
+}
+
+.faq-search input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 0.9375rem;
+    color: #1a202c;
+    padding: 12px 0;
+    background: transparent;
+}
+
+.faq-search input::placeholder {
+    color: #a0aec0;
+}
+
+.faq-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.faq-tab {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    color: #4a5568;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.faq-tab:hover {
+    border-color: #cbd5e0;
+    color: #2d3748;
+}
+
+.faq-tab.active {
+    background: linear-gradient(135deg, #3182ce, #2563eb);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 10px -2px rgba(49, 130, 206, 0.4);
+}
+
+.faq-section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.faq-section-title {
+    padding: 18px 24px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #3182ce;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.faq-item {
+    border-top: 1px solid #f1f5f9;
+}
+
+.faq-item:first-of-type {
+    border-top: 0;
+}
+
+.faq-q {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    padding: 18px 24px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #1a202c;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    transition: background 0.2s ease;
+}
+
+.faq-q:hover {
+    background: #f7fafc;
+}
+
+.faq-q .faq-icon {
+    color: #3182ce;
+    font-size: 1.15rem;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+}
+
+.faq-item.open .faq-q .faq-icon {
+    transform: rotate(180deg);
+}
+
+.faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.faq-item.open .faq-a {
+    max-height: 600px;
+}
+
+.faq-a-inner {
+    padding: 0 24px 22px 24px;
+    color: #4a5568;
+    line-height: 1.8;
+    font-size: 0.9rem;
+}
+
+.faq-a-inner ul {
+    margin: 8px 0 4px 0;
+    padding-left: 1.2rem;
+}
+
+.faq-a-inner li {
+    margin-bottom: 4px;
+}
+
+.faq-a-inner strong {
+    color: #2d3748;
+}
+
+.faq-empty {
+    background: #fff;
+    border: 1px dashed #cbd5e0;
+    border-radius: 14px;
+    padding: 32px 20px;
+    text-align: center;
+    color: #718096;
+    font-size: 0.9rem;
+    display: none;
+}
+
+.faq-cta {
+    margin-top: 28px;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: 16px;
+    padding: 28px 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.faq-cta-text h3 {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin: 0 0 4px 0;
+}
+
+.faq-cta-text p {
+    margin: 0;
+    color: #475569;
+    font-size: 0.9rem;
+}
+
+.faq-cta-btn {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border: 0;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.5);
+    transition: transform 0.2s ease;
+}
+
+.faq-cta-btn:hover {
+    transform: translateY(-1px);
+    color: #fff;
+}
+
+@media (max-width: 576px) {
+    .faq-hero { padding: 32px 22px; }
+    .faq-q { padding: 16px 18px; font-size: 0.9rem; }
+    .faq-a-inner { padding: 0 18px 18px 18px; }
+    .faq-section-title { padding: 16px 18px 8px; }
+}
+</style>
+
+<div class="faq-wrap">
+
+    <header class="faq-hero">
+        <span class="faq-meta"><i class="bi bi-patch-question-fill"></i> Yardım Merkezi</span>
+        <h1>Sıkça Sorulan Sorular</h1>
+        <p>
+            Sipariş, ödeme, teslimat, iade ve hesap güvenliği gibi en sık karşılaştığınız konulara hızlı ve net cevaplar.
+            Aradığınızı bulamazsanız destek ekibimiz size yardımcı olmak için 7/24 hazır.
+        </p>
+    </header>
+
+    <div class="faq-search">
+        <i class="bi bi-search"></i>
+        <input type="text" id="faqSearch" placeholder="Sorunuzu yazın (örn: teslimat süresi, iade, ödeme)...">
+    </div>
+
+    <div class="faq-tabs" id="faqTabs">
+        <button class="faq-tab active" data-cat="all"><i class="bi bi-grid-fill"></i>Tümü</button>
+        <button class="faq-tab" data-cat="siparis"><i class="bi bi-bag-check"></i>Sipariş & Teslimat</button>
+        <button class="faq-tab" data-cat="odeme"><i class="bi bi-credit-card"></i>Ödeme</button>
+        <button class="faq-tab" data-cat="iade"><i class="bi bi-arrow-counterclockwise"></i>İade & İptal</button>
+        <button class="faq-tab" data-cat="hesap"><i class="bi bi-person-circle"></i>Hesap & Güvenlik</button>
+        <button class="faq-tab" data-cat="urun"><i class="bi bi-controller"></i>Ürün & Hizmet</button>
+        <button class="faq-tab" data-cat="genel"><i class="bi bi-info-circle"></i>Genel</button>
+    </div>
+
+    <div class="faq-empty" id="faqEmpty">
+        Aramanızla eşleşen bir soru bulunamadı. Destek ekibimize ulaşarak doğrudan yardım alabilirsiniz.
+    </div>
+
+    {# ========================= SİPARİŞ & TESLİMAT ========================= #}
+    <section class="faq-section" data-cat="siparis">
+        <div class="faq-section-title"><i class="bi bi-bag-check-fill"></i> Sipariş ve Teslimat</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Siparişim ne kadar sürede teslim edilir?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Ödemeniz onaylandıktan sonra dijital ürünlerin büyük çoğunluğu <strong>1–5 dakika</strong> içerisinde otomatik olarak teslim edilir.
+                Yoğun saatlerde veya ödeme sağlayıcısı doğrulaması gereken işlemlerde bu süre, ürün kategorisine göre <strong>15 dakikayı bulabilir</strong>.
+                Belirtilen süreyi aşan durumlarda destek ekibimiz hızlı şekilde devreye girerek manuel teslimatı tamamlar.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Sipariş aşamaları nasıl ilerliyor?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                <ul>
+                    <li><strong>1. Sepet:</strong> Ürünü sepete ekleyip ihtiyaç duyulan bilgileri (oyun hesabı, profil URL’si vb.) girersiniz.</li>
+                    <li><strong>2. Ödeme:</strong> IBAN/havale ile ödemeyi yapar ve dekont yüklersiniz.</li>
+                    <li><strong>3. Doğrulama:</strong> Ödeme ekibimiz ödemenizi kontrol eder.</li>
+                    <li><strong>4. Teslimat:</strong> Dijital ürün veya hizmet hesabınıza/panelinize iletilir.</li>
+                    <li><strong>5. Tamamlandı:</strong> Sipariş geçmişinizden tüm detaylara erişebilirsiniz.</li>
+                </ul>
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Siparişimin durumunu nereden takip edebilirim?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Hesabınıza giriş yaptıktan sonra <strong>Panel → Siparişlerim</strong> bölümünden tüm siparişlerinizi, durumlarını ve teslim edilen ürün/kod bilgilerini görüntüleyebilirsiniz.
+                Ayrıca her durum değişikliğinde sistemimiz tarafından bilgilendirme yapılır.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Siparişim teslim edilmediyse ne yapmalıyım?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Belirtilen teslimat süresi geçmiş olmasına rağmen siparişiniz hâlâ ulaşmadıysa:
+                <ul>
+                    <li>Spam ve gereksiz e-posta klasörlerinizi kontrol edin.</li>
+                    <li>Hesabınızdaki sipariş geçmişini görüntüleyin.</li>
+                    <li>Sipariş numaranız ile destek ekibimize ulaşın.</li>
+                </ul>
+                Talebiniz öncelikli olarak değerlendirilir ve mümkün olan en kısa sürede sonuçlandırılır.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Sipariş verirken yanlış bilgi girersem ne olur?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Yanlış oyun hesabı, profil bağlantısı veya kullanıcı adı girilmesi <strong>teslimatın yanlış kişiye veya yanlış hesaba yapılmasına</strong> neden olabilir.
+                Bu nedenle sipariş öncesinde bilgilerinizi mutlaka doğrulamanızı öneririz. Teslimat henüz başlamadıysa destek ekibimizle iletişime geçerek bilgilerin güncellenmesini talep edebilirsiniz.
+                Teslimat tamamlandıktan sonra kullanıcı kaynaklı bilgi hataları kapsamında <strong>iade veya değişim talep edilemez</strong>.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Aynı anda birden fazla ürün sipariş edebilir miyim?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Evet. Sepetinize farklı kategorilerden birden fazla ürün ekleyebilir, tek bir ödeme ile tamamını sipariş verebilirsiniz.
+                Her ürün, kendine özel teslimat süreci içinde işlenir; bu nedenle bazı ürünler diğerlerinden daha erken teslim edilebilir.
+            </div></div>
+        </div>
+    </section>
+
+    {# ========================= ÖDEME ========================= #}
+    <section class="faq-section" data-cat="odeme">
+        <div class="faq-section-title"><i class="bi bi-credit-card-2-front-fill"></i> Ödeme Yöntemleri</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Hangi ödeme yöntemlerini kullanabilirim?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Şu anda <strong>IBAN ile havale/EFT</strong> aracılığıyla ödeme alıyoruz. Ödeme yaptıktan sonra dekont yükleme alanından ödemenizi belgelemeniz yeterlidir.
+                Önümüzdeki dönemde kredi kartı ve sanal POS entegrasyonu da hizmetinize sunulacaktır.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Dekont yüklemek zorunda mıyım?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Evet. Havale/EFT ödemelerinde işleminizin hızlı doğrulanabilmesi için <strong>dekont, makbuz veya işlem ekran görüntüsü</strong> yüklemenizi rica ediyoruz.
+                Dekont olmadan ödeme eşleştirme süresi uzayabilir veya işleminiz tamamlanmayabilir.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Ödemem ne zaman onaylanır?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Aynı banka arası transferlerde <strong>anında</strong>, FAST/havale işlemlerinde genellikle <strong>birkaç dakika</strong> içerisinde ödemeniz hesabımıza ulaşır.
+                Mesai saatleri dışındaki bazı transferler banka tarafında gecikebilir; bu süre {{ SITE_ADI|default:"Lux" }}’ın kontrolü dışındadır.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Fiyatlar hangi para biriminde?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Tüm ürün ve hizmet fiyatları <strong>Türk Lirası (TL)</strong> olarak gösterilir. Ödemeler de yine TL üzerinden alınır.
+                Vergi ve yasal kesintiler güncel mevzuata uygun şekilde fiyatlara yansıtılır.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Ödemem onaylanmazsa ne olur?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Bankacılık altyapısı kaynaklı bir hata, eksik tutar transferi veya yanlış hesap bilgisi gibi durumlarda ödemeniz doğrulanamayabilir.
+                Bu durumda destek ekibimiz size dönüş yapar, eksik tutarın tamamlanmasını veya iade işleminin başlatılmasını birlikte yönetiriz.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Fatura veya makbuz alabilir miyim?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Evet. Yasal yükümlülüklerimiz çerçevesinde belgelendirme talepleriniz destek üzerinden iletildiğinde değerlendirilir.
+                Kurumsal müşterilerimiz için ek bilgi (vergi dairesi, vergi numarası vb.) talep edilebilir.
+            </div></div>
+        </div>
+    </section>
+
+    {# ========================= İADE & İPTAL ========================= #}
+    <section class="faq-section" data-cat="iade">
+        <div class="faq-section-title"><i class="bi bi-arrow-counterclockwise"></i> İade ve İptal</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Dijital ürünlerde iade hakkım var mı?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                6502 sayılı Tüketicinin Korunması Hakkında Kanun ve mesafeli sözleşmeler mevzuatı uyarınca, <strong>elektronik ortamda anında ifa edilen dijital içerikler</strong>
+                (oyun kodu, e-pin, lisans anahtarı vb.) tüketicinin onayıyla teslim edilmiş olması halinde cayma hakkı kapsamı dışında kalmaktadır.
+                Detaylar için <a href="{% url 'shop:iade' %}">İade Politikası</a> sayfamızı inceleyebilirsiniz.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Hangi durumlarda iade veya değişim mümkündür?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                <ul>
+                    <li>Teslim edilen kodun geçersiz veya kullanılmış olması ({{ SITE_ADI|default:"Lux" }} kaynaklı ise),</li>
+                    <li>Sipariş edilenden farklı ürünün teslim edilmesi,</li>
+                    <li>Ödeme alındığı halde teknik nedenlerle teslimatın yapılmamış olması,</li>
+                    <li>Üründe ilan edilen özelliklerin sunulmaması (ayıplı ifa).</li>
+                </ul>
+                Yukarıdaki durumlarda <strong>kod yenileme, eşdeğer ürün, ücret iadesi</strong> seçeneklerinden uygun olanı sunulur.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Siparişimi iptal edebilir miyim?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Sipariş <strong>henüz teslim edilmemişse</strong> ve ödemeniz işleme alınmadıysa iptal talepleriniz değerlendirilir.
+                Dijital teslimat tamamlandıktan sonra iptal mümkün değildir; bu durumda iade koşulları geçerlidir.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">İade ücretim ne zaman hesabıma geçer?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Onaylanan iadeler <strong>aynı ödeme kanalı</strong> üzerinden yapılır. Banka ve ödeme kuruluşu süreçlerine bağlı olarak hesabınıza yansıma süresi
+                <strong>1–7 iş günü</strong> arasında değişebilir; bu süre {{ SITE_ADI|default:"Lux" }}’ın kontrolü dışındadır.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Sosyal medya hizmetlerinde (beğeni, takipçi vb.) iade var mı?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Sosyal medya hizmetleri büyük ölçüde üçüncü taraf platformlara bağlı çalışır. Hizmet başlatıldıktan sonra iade mümkün olmayabilir.
+                Ancak teslim edilmeyen, eksik gelen veya tamamen başarısız olan hizmetlerde <strong>yenileme veya kısmi/tam iade</strong> sağlanır.
+            </div></div>
+        </div>
+    </section>
+
+    {# ========================= HESAP & GÜVENLİK ========================= #}
+    <section class="faq-section" data-cat="hesap">
+        <div class="faq-section-title"><i class="bi bi-shield-lock-fill"></i> Hesap ve Güvenlik</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Hesap oluşturmadan alışveriş yapabilir miyim?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Sipariş takibi, fatura yönetimi ve destek süreçleri için <strong>üyelik oluşturmanızı tavsiye ederiz</strong>.
+                Hesap, sipariş geçmişinizi tek bir panelde toplamanın yanı sıra olası iade/destek süreçlerini de hızlandırır.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Şifremi unuttum, ne yapmalıyım?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Giriş ekranındaki <strong>“Şifremi Unuttum”</strong> bağlantısını kullanarak e-posta adresinize gönderilen sıfırlama bağlantısı ile yeni bir şifre oluşturabilirsiniz.
+                Bağlantı belirli bir süre sonra geçerliliğini yitirir; güvenlik açısından bağlantı yalnızca tek kullanımlıktır.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Hesabımın güvenliğini nasıl artırabilirim?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                <ul>
+                    <li>En az 8 karakterli, harf-rakam-özel karakter içeren şifreler kullanın.</li>
+                    <li>Aynı şifreyi başka platformlarda kullanmayın.</li>
+                    <li>Şifrenizi düzenli aralıklarla yenileyin.</li>
+                    <li>Şüpheli bir oturum açma fark ederseniz hesabınızı çıkış yaptırın ve şifrenizi değiştirin.</li>
+                </ul>
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Kişisel verilerim nasıl korunuyor?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Kişisel verileriniz <strong>6698 sayılı KVKK</strong> ve ilgili ikincil mevzuata uygun olarak işlenmektedir.
+                SSL/TLS şifreleme, yetki kontrolü, sızma testi ve gizlilik taahhütleri kullanıyoruz. Detaylar için
+                <a href="{% url 'shop:gizlilik' %}">Gizlilik Politikası</a> sayfamızı inceleyebilirsiniz.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Hesabımı nasıl silebilirim?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Hesap silme talebinizi destek ekibimize iletmeniz halinde, KVKK kapsamındaki yasal saklama yükümlülükleri (vergi, ticaret kanunu, dolandırıcılık önleme vb.) saklı kalmak kaydıyla
+                hesabınız ve ilgili kişisel verileriniz <strong>silinir veya anonim hale getirilir</strong>.
+            </div></div>
+        </div>
+    </section>
+
+    {# ========================= ÜRÜN & HİZMET ========================= #}
+    <section class="faq-section" data-cat="urun">
+        <div class="faq-section-title"><i class="bi bi-box-seam-fill"></i> Ürün ve Hizmet</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Hangi ürün ve hizmetleri sunuyorsunuz?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                <ul>
+                    <li><strong>Oyun ürünleri:</strong> Steam (PC) ve PlayStation oyunları, lisans anahtarları,</li>
+                    <li><strong>E-pin & dijital bakiye:</strong> Çeşitli dijital cüzdan ve oyun bakiye kodları,</li>
+                    <li><strong>Sosyal medya hizmetleri:</strong> Instagram beğeni, YouTube abone, TikTok izlenme vb.</li>
+                </ul>
+                Tüm ürünler dijital olarak teslim edilir; fiziksel kargo gönderimi yapılmaz.
+            </div></div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Aldığım oyun anahtarı hangi bölgede çalışır?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Bölge bilgisi her ürünün detay sayfasında <strong>açıkça belirtilmektedir</strong> (TR, Global, EU vb.).
+                Hesabınızın bölgesiyle uyumsuz bir kod satın aldığınızda anahtar tanımlanmayabilir; bu nedenle siparişten önce ürün açıklamasını dikkatle inceleyin.
+            </div></div>
+</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Ürünleri ne zaman teslim alırım?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                <ul>
+                    <li><strong>Oyun & E-pin:</strong> Ödeme onayından sonra anında / birkaç dakika içinde,</li>
+                    <li><strong>Sosyal medya hizmetleri:</strong> Hizmet türüne göre 1 dakika ile birkaç saat arasında başlar ve süreç sonunda tamamlanır.</li>
+                </ul>
+            </div></div>
+</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Ürün sayfasında stok bilgisi nasıl güncellenir?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Stok ve fiyat bilgileri sistemimiz tarafından düzenli olarak güncellenir. İstisnai olarak yazılım veya görsel hatalardan kaynaklı uyumsuzluk durumunda,
+                {{ SITE_ADI|default:"Lux" }} <strong>düzeltme ve güncelleme hakkını saklı tutar</strong>.
+            </div></div>
+</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Aldığım hizmet için garanti süresi var mı?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Sosyal medya hizmetlerimizin önemli bölümünde <strong>düşüş telafisi</strong> ve garanti süreleri sunulmaktadır. Bu süreler ürün detay sayfasında belirtilir.
+                Garanti süresi içinde meydana gelen düşüşlerde otomatik tamamlama yapılır; otomatik telafinin mümkün olmadığı hallerde manuel yenileme gerçekleştirilir.
+            </div></div>
+        </div>
+    </section>
+
+    {# ========================= GENEL ========================= #}
+    <section class="faq-section" data-cat="genel">
+        <div class="faq-section-title"><i class="bi bi-info-circle-fill"></i> Genel Sorular</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">{{ SITE_ADI|default:"Lux" }} güvenilir mi?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                {{ SITE_ADI|default:"Lux" }} olarak Türkiye’de yürürlükte olan e-ticaret, tüketici hukuku ve KVKK düzenlemelerine tam uyumlu şekilde faaliyet göstermekteyiz.
+                Tüm işlemler kayıt altına alınır; ödeme, teslimat ve müşteri yorumları şeffaflıkla yönetilir. Kurumsal sorumluluk yaklaşımımız, kullanıcı güvenini temel iş değerimiz olarak konumlandırır.
+            </div></div>
+</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Yorum bırakabilir miyim?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Evet. Satın aldığınız ürünlerin detay sayfasında <strong>1–5 yıldız puanlama</strong> ve metin yorumu yapabilirsiniz.
+                Her kullanıcı bir ürüne yalnızca <strong>bir kez</strong> yorum bırakabilir; yorumlar yayın politikamıza uygun olduğu sürece düzenlemesiz yayınlanır.
+            </div></div>
+</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Kampanya ve indirimleri nereden takip edebilirim?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Aktif kampanyalar ana sayfada ve ilgili kategori sayfalarında öne çıkarılır.
+                İsteğe bağlı olarak ticari elektronik ileti onayı veren kullanıcılarımız e-posta yoluyla da bilgilendirilir (onay her zaman geri alınabilir).
+            </div></div>
+</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Müşteri hizmetlerine nasıl ulaşırım?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Site içi destek formu, e-posta ve duyurulan diğer iletişim kanalları üzerinden bize ulaşabilirsiniz.
+                Talepleriniz, içeriğine bağlı olarak <strong>genellikle birkaç saat içinde</strong>, en geç <strong>24 saat içinde</strong> yanıtlanır.
+            </div></div>
+</div>
+
+        <div class="faq-item">
+            <button class="faq-q" type="button">Yaş sınırı var mı?<i class="bi bi-chevron-down faq-icon"></i></button>
+            <div class="faq-a"><div class="faq-a-inner">
+                Platformumuz <strong>18 yaş ve üzeri</strong> kullanıcılar için tasarlanmıştır. 18 yaş altı kullanıcıların alışverişleri ebeveyn veya yasal vasilerinin bilgisi ve onayı dahilinde yapılmalıdır.
+            </div></div>
+        </div>
+    </section>
+
+    <div class="faq-cta">
+        <div class="faq-cta-text">
+            <h3>Aradığınız cevabı bulamadınız mı?</h3>
+            <p>Destek ekibimiz, sorularınızı en kısa sürede yanıtlamak için hazır.</p>
+</div>
+        <a href="#" class="faq-cta-btn"><i class="bi bi-chat-dots-fill me-1"></i> Bize Ulaşın</a>
+</div>
+
+</div>
+
+<script>
+(function () {
+    const items = document.querySelectorAll('.faq-item');
+    items.forEach(function (item) {
+        const q = item.querySelector('.faq-q');
+        q.addEventListener('click', function () {
+            const isOpen = item.classList.contains('open');
+            // Tek seferde sadece bir tane açık olsun istenirse aşağıdaki satırı açabilirsiniz
+            // items.forEach(function (i) { i.classList.remove('open'); });
+            item.classList.toggle('open', !isOpen);
+        });
+    });
+
+    const tabs = document.querySelectorAll('.faq-tab');
+    const sections = document.querySelectorAll('.faq-section');
+    const empty = document.getElementById('faqEmpty');
+    const search = document.getElementById('faqSearch');
+
+    let activeCat = 'all';
+    let searchTerm = '';
+
+    function applyFilter() {
+        let total = 0;
+        sections.forEach(function (sec) {
+            const secCat = sec.getAttribute('data-cat');
+            const matchCat = (activeCat === 'all' || secCat === activeCat);
+            let visibleInSec = 0;
+
+            sec.querySelectorAll('.faq-item').forEach(function (it) {
+                const text = it.textContent.toLowerCase();
+                const matchSearch = !searchTerm || text.indexOf(searchTerm) !== -1;
+                const visible = matchCat && matchSearch;
+                it.style.display = visible ? '' : 'none';
+                if (visible) visibleInSec++;
+            });
+
+            sec.style.display = visibleInSec > 0 ? '' : 'none';
+            total += visibleInSec;
+        });
+        empty.style.display = total === 0 ? 'block' : 'none';
+    }
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            tabs.forEach(function (t) { t.classList.remove('active'); });
+            tab.classList.add('active');
+            activeCat = tab.getAttribute('data-cat');
+            applyFilter();
+        });
+    });
+
+    search.addEventListener('input', function () {
+        searchTerm = search.value.trim().toLowerCase();
+        applyFilter();
+    });
+})();
+</script>
+
+{% endblock %}

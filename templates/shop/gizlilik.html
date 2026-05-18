@@ -1,0 +1,733 @@
+{% extends "base.html" %}
+
+{% block title %}Gizlilik Politikası · {{ SITE_ADI|default:"Lux" }}{% endblock %}
+
+{% block content %}
+
+<style>
+.policy-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 48px 20px 72px;
+}
+
+.policy-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+    border-radius: 22px;
+    padding: 44px 36px;
+    color: #fff;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 18px 32px -18px rgba(15, 23, 42, 0.55);
+}
+
+.policy-hero::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    top: -90px;
+    width: 280px;
+    height: 280px;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 50%;
+}
+
+.policy-hero .policy-subtitle {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.92);
+    line-height: 1.6;
+    margin-bottom: 10px;
+    max-width: 700px;
+}
+
+.policy-hero h1 {
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+}
+
+.policy-meta {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.85);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.policy-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.policy-meta .badge-kvkk {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.policy-toc {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+    padding: 22px 26px;
+    margin-bottom: 24px;
+}
+
+.policy-toc h2 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #3182ce;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.policy-toc ol {
+    columns: 2;
+    column-gap: 32px;
+    padding-left: 20px;
+    margin: 0;
+}
+
+.policy-toc li {
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+}
+
+.policy-toc a {
+    color: #4a5568;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.policy-toc a:hover {
+    color: #2563eb;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.summary-item {
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.summary-item .summary-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #718096;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.summary-item .summary-value {
+    font-size: 0.9rem;
+    color: #1a202c;
+    font-weight: 600;
+}
+
+.policy-footer-links {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.875rem;
+}
+
+.policy-footer-links a {
+    color: #2563eb;
+    text-decoration: none;
+    margin-right: 12px;
+    font-weight: 500;
+}
+
+.policy-footer-links a:hover {
+    text-decoration: underline;
+}
+
+.policy-intro {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+}
+
+.policy-intro h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin: 0 0 16px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.policy-intro p {
+    color: #4a5568;
+    line-height: 1.9;
+    font-size: 0.9375rem;
+    margin-bottom: 12px;
+}
+
+.policy-intro p:last-child {
+    margin-bottom: 0;
+}
+
+.policy-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+    border: 1px solid #e2e8f0;
+    scroll-margin-top: 90px;
+}
+
+.policy-card h2 {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin: 0 0 16px 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #3182ce;
+    display: inline-block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.policy-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #4a5568;
+    margin: 22px 0 10px 0;
+}
+
+.policy-card p,
+.policy-card li {
+    color: #4a5568;
+    line-height: 1.85;
+    font-size: 0.9375rem;
+    margin-bottom: 12px;
+}
+
+.policy-card ul,
+.policy-card ol {
+    padding-left: 1.35rem;
+    margin: 0 0 16px 0;
+}
+
+.policy-card li {
+    margin-bottom: 8px;
+}
+
+.policy-card table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    margin: 16px 0;
+}
+
+.policy-card th,
+.policy-card td {
+    border: 1px solid #e2e8f0;
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.policy-card th {
+    background: #f7fafc;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.policy-note {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 0.875rem;
+    color: #92400e;
+    line-height: 1.65;
+    margin-top: 16px;
+}
+
+.policy-contact-box {
+    background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-top: 12px;
+}
+
+.policy-contact-box strong {
+    color: #2d3748;
+}
+
+@media (max-width: 768px) {
+    .policy-toc ol { columns: 1; }
+}
+
+@media (max-width: 576px) {
+    .policy-hero { padding: 32px 22px; }
+    .policy-card,
+    .policy-intro {
+        padding: 22px 18px;
+    }
+    .policy-card table {
+        font-size: 0.75rem;
+    }
+    .policy-card th,
+    .policy-card td {
+        padding: 8px 10px;
+    }
+}
+</style>
+
+<div class="policy-wrap">
+
+    <header class="policy-hero">
+        <div class="policy-meta">
+            <span class="badge-kvkk"><i class="bi bi-shield-lock"></i> KVKK · 6698 Sayılı Kanun</span>
+            <span><i class="bi bi-calendar3"></i> Son güncelleme: 5 Mayıs 2026</span>
+            <span><i class="bi bi-tag"></i> Sürüm 2.0</span>
+        </div>
+        <h1>Gizlilik Politikası ve Kişisel Verilerin Korunması</h1>
+        <p class="policy-subtitle">
+            6698 Sayılı Kişisel Verilerin Korunması Kanunu kapsamında aydınlatma ve bilgilendirme metni.
+            Kişisel verilerinizin nasıl, hangi amaçlarla ve hangi süreyle işlendiğini şeffaf biçimde açıklar.
+        </p>
+    </header>
+
+    <nav class="policy-toc" aria-label="İçindekiler">
+        <h2><i class="bi bi-list-ul"></i> İçindekiler</h2>
+        <ol>
+            <li><a href="#bolum-ozet">Özet ve hızlı bakış</a></li>
+            <li><a href="#bolum-1">Veri sorumlusu ve iletişim</a></li>
+            <li><a href="#bolum-2">Politikanın kapsamı</a></li>
+            <li><a href="#bolum-3">Kişisel veri işlemenin temel ilkeleri</a></li>
+            <li><a href="#bolum-4">İşlenen kişisel veri kategorileri</a></li>
+            <li><a href="#bolum-5">Hukuki dayanaklar</a></li>
+            <li><a href="#bolum-6">Veri işleme amaçları</a></li>
+            <li><a href="#bolum-7">Kişisel verilerin aktarımı</a></li>
+            <li><a href="#bolum-8">Saklama süreleri</a></li>
+            <li><a href="#bolum-9">Çerezler ve teknolojiler</a></li>
+            <li><a href="#bolum-10">Güvenlik tedbirleri</a></li>
+            <li><a href="#bolum-11">İlgili kişinin hakları</a></li>
+            <li><a href="#bolum-12">Başvuru yöntemi ve süreci</a></li>
+            <li><a href="#bolum-13">Çocukların korunması</a></li>
+            <li><a href="#bolum-14">Politika değişiklikleri</a></li>
+            <li><a href="#bolum-15">İletişim</a></li>
+        </ol>
+    </nav>
+
+    <div class="policy-intro" id="bolum-ozet">
+        <h2>Giriş ve hızlı bakış</h2>
+        <p>
+            <strong>{{ SITE_ADI|default:"Lux" }}</strong> olarak dijital oyun, e-pin ve ilgili dijital ürün/hizmet satış platformumuzun işletmecisi sıfatıyla;
+            kullanıcılarımızın kişisel verilerinin korunmasını kurumsal önceliklerimizin merkezine almaktayız. Kişisel verilerin gizliliği ve güvenliği yalnızca yasal bir yükümlülük değil,
+            kullanıcı güvenine dayanan sürdürülebilir iş modelimizin temel taşıdır.
+        </p>
+        <p>
+            İşbu Gizlilik Politikası; hangi kişisel verilerin, hangi hukuki dayanakla, hangi amaçlarla işlendiğini, kimlerle paylaşıldığını, ne kadar süreyle saklandığını ve ilgili kişilerin haklarını
+            açık, anlaşılır ve şeffaf biçimde ortaya koymak amacıyla hazırlanmıştır.
+        </p>
+        <div class="summary-grid">
+            <div class="summary-item">
+                <div class="summary-label">Veri sorumlusu</div>
+                <div class="summary-value">{{ SITE_ADI|default:"Lux" }}</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Yasal çerçeve</div>
+                <div class="summary-value">6698 sayılı KVKK</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Çerez kullanımı</div>
+                <div class="summary-value">Yalnızca zorunlu</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Başvuru yanıtı</div>
+                <div class="summary-value">En geç 30 gün</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Saklama prensibi</div>
+                <div class="summary-value">Amaçla sınırlı</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Şikâyet mercii</div>
+                <div class="summary-value">KVKK Kurulu</div>
+            </div>
+        </div>
+    </div>
+
+    <section class="policy-card" id="bolum-1">
+        <h2>Bölüm 1 — Veri sorumlusu ve iletişim bilgileri</h2>
+        <p>
+            6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca kişisel verileriniz, aşağıda kimliği belirtilen veri sorumlusu tarafından işlenmektedir:
+        </p>
+        <div class="policy-contact-box">
+            <p style="margin-bottom:8px;"><strong>Veri sorumlusu:</strong> {{ SITE_ADI|default:"Lux" }}</p>
+            <p style="margin-bottom:8px;"><strong>İletişim:</strong> Web sitemizde yayımlanan resmi destek ve iletişim kanalları</p>
+            <p style="margin-bottom:0;">
+                Ticari unvan, tebligat adresi ve KVKK kapsamındaki resmi iletişim bilgileri yasal zorunluluklar çerçevesinde web sitemizde güncel olarak tutulmakta;
+                herhangi bir değişiklikte kullanıcılar derhal bilgilendirilmektedir.
+            </p>
+        </div>
+        <p>
+            KVKK kapsamındaki tüm başvuru ve talepleriniz için web sitemizin İletişim veya Destek bölümünden yazılı olarak ulaşabilirsiniz.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-2">
+        <h2>Bölüm 2 — Politikanın kapsamı</h2>
+        <p>Bu Politika; aşağıda sayılan platform etkileşimleri sırasında toplanan ve işlenen kişisel verilere uygulanır:</p>
+        <ul>
+            <li>Web sitemizin ziyaret edilmesi ve gezinme faaliyetleri</li>
+            <li>Üye hesabı oluşturulması, güncellenmesi veya giriş yapılması</li>
+            <li>Ürün ve hizmetlerin incelenmesi, arama yapılması</li>
+            <li>Sepete ürün eklenmesi ve sipariş/ödeme süreçlerinin kullanılması</li>
+            <li>Ürünlere yorum, puan veya değerlendirme bırakılması</li>
+            <li>Müşteri hizmetlerine destek talebi iletilmesi</li>
+        </ul>
+        <p>
+            Platformumuza ileride mobil uygulama veya üçüncü taraf entegrasyonları eklenmesi hâlinde, işlenen kişisel veriler bakımından ayrıca güncelleme yapılacak ve kullanıcılar bilgilendirilecektir.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-3">
+        <h2>Bölüm 3 — Kişisel veri işlemenin temel ilkeleri</h2>
+        <p>KVKK’nın 4. maddesi uyarınca {{ SITE_ADI|default:"Lux" }}, kişisel verileri aşağıdaki temel ilkelere sıkı sıkıya bağlı kalarak işlemektedir:</p>
+        <ul>
+            <li><strong>Hukuka ve dürüstlük kurallarına uygunluk:</strong> Kişisel veriler, yalnızca geçerli bir hukuki dayanağa sahip olunduğunda ve dürüstlük sınırları içinde işlenir.</li>
+            <li><strong>Doğruluk ve güncellik:</strong> İşlenen verilerin doğru ve güncel tutulması için gerekli sistemsel önlemler alınır; ilgili kişilerin güncelleme talepleri derhal değerlendirilir.</li>
+            <li><strong>Belirli, açık ve meşru amaç:</strong> Kişisel veriler yalnızca önceden belirlenmiş ve meşru amaçlar için işlenir; bu amaçların dışına çıkılmaz.</li>
+            <li><strong>Amaçla bağlantılılık ve ölçülülük:</strong> Veri işleme faaliyetleri, amacın gerektirdiği en asgari veri miktarıyla sınırlı tutulur.</li>
+            <li><strong>Sınırlı saklama:</strong> Kişisel veriler, ilgili mevzuatta öngörülen veya işlenme amacının gerektirdiği sürenin ötesinde saklanmaz; bu sürenin sonunda güvenli biçimde silinir, yok edilir veya anonim hale getirilir.</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-4">
+        <h2>Bölüm 4 — İşlenen kişisel veri kategorileri</h2>
+
+        <h3>4.1 Kimlik ve iletişim verileri</h3>
+        <ul>
+            <li>Kullanıcı adı</li>
+            <li>Ad ve soyad (profilde paylaşılması tercih edilirse)</li>
+            <li>E-posta adresi</li>
+            <li>Hesap oluşturma, oturum açma ve değişiklik kayıtları</li>
+        </ul>
+
+        <h3>4.2 Müşteri işlem ve sipariş verileri</h3>
+        <ul>
+            <li>Sepet içeriği (ürün kimliği, adet, birim fiyat ve sipariş özeti)</li>
+            <li>Ödeme doğrulama amacıyla iletilen dekont/makbuz görseli ve eşlik eden sipariş metni</li>
+            <li>İşlem tutarı, tarihi, saati ve sipariş durumu kayıtları</li>
+        </ul>
+        <p class="policy-note">
+            <strong>Önemli uyarı:</strong> Ödeme dekontlarında IBAN, hesap numarası veya işlem referans numarası gibi hassas finansal bilgiler yer alabilmektedir.
+            Bu veriler yalnızca ödemenin doğrulanması ve sözleşmenin ifası amacıyla işlenir. Gereksiz finansal bilgi içeren belgeler paylaşılmaması tavsiye edilir.
+        </p>
+
+        <h3>4.3 Kullanıcı içerik verileri</h3>
+        <ul>
+            <li>Ürünlere bırakılan yorumlar, puanlar ve değerlendirme metinleri</li>
+            <li>Müşteri hizmetleri kanalları aracılığıyla iletilen destek talepleri ve mesajlar</li>
+        </ul>
+
+        <h3>4.4 İşlem güvenliği ve teknik kayıtlar</h3>
+        <ul>
+            <li>Oturum çerezleri ve oturum kimliği (kimlik doğrulamalı kullanıcılar için)</li>
+            <li>CSRF ve benzeri güvenlik çerezleri (form ile oturum bütünlüğünün korunması amacıyla)</li>
+            <li>Sunucu ve erişim günlükleri (IP adresi, tarih-saat damgası, tarayıcı türü ve sürüm bilgisi)</li>
+            <li>Platform içi arama terimleri (sınırlı süre log kayıtlarında tutulabilir)</li>
+        </ul>
+
+        <h3>4.5 Pazarlama ve analiz verileri (yalnızca etkinleştirilmişse)</h3>
+        <p>
+            Üçüncü taraf analitik veya reklam araçlarının platforma entegre edilmesi hâlinde; bu araçlar ayrı bir çerez politikası veya banner aracılığıyla açıkça bildirilecek ve zorunlu olmayan çerezler için kullanıcının açık rızası alınacaktır.
+            Hâlihazırda yalnızca zorunlu oturum ve güvenlik çerezleri aktif durumdadır.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-5">
+        <h2>Bölüm 5 — Kişisel veri işlemenin hukuki dayanakları (KVKK md. 5 ve 6)</h2>
+        <p>Kişisel verileriniz; aşağıda belirtilen hukuki dayanaklardan biri veya birkaçına dayanılarak işlenmektedir:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Hukuki dayanak</th>
+                    <th>Açıklama</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Kanunda açıkça öngörülme</td>
+                    <td>Vergi mevzuatı, e-ticaret mevzuatı ve sair yasal yükümlülükler</td>
+                </tr>
+                <tr>
+                    <td>Sözleşmenin kurulması ve ifası</td>
+                    <td>Üyelik, sipariş, ödeme ve teslimat süreçleri</td>
+                </tr>
+                <tr>
+                    <td>Hukuki yükümlülük</td>
+                    <td>Muhasebe, denetim, resmi makam talepleri ve uyuşmazlık çözümü</td>
+                </tr>
+                <tr>
+                    <td>Meşru menfaat</td>
+                    <td>Dolandırıcılık önleme, sistem güvenliği, istatistiksel analiz (anonimleştirilmiş)</td>
+                </tr>
+                <tr>
+                    <td>Açık rıza</td>
+                    <td>Ticari elektronik ileti gönderimi, isteğe bağlı analitik/pazarlama çerezleri</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>
+            Özel nitelikli kişisel verilerin işlenmesinin zorunlu hâle gelmesi durumunda KVKK’nın 6. maddesi kapsamındaki düzenlemelere tam uyum sağlanacak; gerektiğinde açık rıza ayrıca alınacaktır.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-6">
+        <h2>Bölüm 6 — Kişisel veri işleme amaçları</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Amaç</th>
+                    <th>Örnek faaliyet</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Üyelik ve kimlik doğrulama</td>
+                    <td>Hesap oluşturma, giriş, şifre sıfırlama, profil güncelleme</td>
+                </tr>
+                <tr>
+                    <td>Sözleşmenin kurulması ve ifası</td>
+                    <td>Sepet yönetimi, sipariş işleme, ödeme doğrulama, dijital ürün teslimatı</td>
+                </tr>
+                <tr>
+                    <td>Yasal yükümlülüklerin yerine getirilmesi</td>
+                    <td>Muhasebe kayıtları, vergi bildirimleri, resmi makam yazışmaları, uyuşmazlık süreçleri</td>
+                </tr>
+                <tr>
+                    <td>Meşru menfaat</td>
+                    <td>Dolandırıcılık tespiti ve önlenmesi, güvenlik izleme, platform iyileştirme, anonim istatistik</td>
+                </tr>
+                <tr>
+                    <td>Açık rıza gerektiren işlemler</td>
+                    <td>Ticari elektronik ileti, bülten aboneliği, isteğe bağlı analitik</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="policy-card" id="bolum-7">
+        <h2>Bölüm 7 — Kişisel verilerin aktarımı</h2>
+
+        <h3>7.1 Yurt içi aktarım</h3>
+        <p>Kişisel verileriniz, hizmetin sunulabilmesi için zorunlu olduğu ölçüde ve KVKK’nın 8. maddesi çerçevesinde aşağıdaki taraflarla paylaşılabilir:</p>
+        <ul>
+            <li>Altyapı, barındırma ve sunucu hizmet sağlayıcıları</li>
+            <li>E-posta ve bildirim gönderim servisleri</li>
+            <li>Ödeme ve bankacılık altyapısı iş ortakları</li>
+            <li>Hukuki danışmanlık ve bağımsız denetim hizmeti sağlayıcıları</li>
+        </ul>
+        <p>
+            Bu tarafların tamamıyla veri işleme sözleşmesi veya gizlilik taahhütnamesi kapsamında çalışılmakta; üçüncü tarafların da yeterli güvenlik tedbirlerini alması sözleşmesel olarak zorunlu kılınmaktadır.
+        </p>
+
+        <h3>7.2 Yurt dışı aktarım</h3>
+        <p>
+            Platformda kullanılan bazı içerik dağıtım ağları (CDN), yazı tipi ve kütüphane hizmetleri gibi teknik bileşenler, yurt dışında sunuculara sahip olabilir.
+            Bu aktarımlar KVKK’nın 9. maddesi ve 10.07.2024 tarihli “Kişisel Verilerin Yurt Dışına Aktarılmasına İlişkin Usul ve Esaslar Hakkında Yönetmelik” kapsamında yeterlilik kararı,
+            standart sözleşme veya diğer uygun güvencelerle gerçekleştirilir. Teknik açıdan uygulanabilir olduğu durumlarda yerel alternatifler değerlendirilir.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-8">
+        <h2>Bölüm 8 — Saklama süreleri</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Veri kategorisi</th>
+                    <th>Saklama süresi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Üyelik ve kimlik bilgileri</td>
+                    <td>Hesap aktif olduğu sürece; hesap silinmesinin ardından yasal yükümlülükler hariç makul süre içinde silme/anonimleştirme</td>
+                </tr>
+                <tr>
+                    <td>Sipariş ve ödeme kayıtları</td>
+                    <td>Vergi ve Türk Ticaret Kanunu uyarınca asgari 5 (beş) yıl; ilgili mevzuatta öngörülen süre daha uzunsa bu süre esas alınır</td>
+                </tr>
+                <tr>
+                    <td>Dekont ve makbuz görselleri</td>
+                    <td>Ödeme doğrulama ve uyuşmazlık çözümü amacıyla sınırlı süre; amacın sona ermesiyle birlikte silme veya anonimleştirme</td>
+                </tr>
+                <tr>
+                    <td>Sunucu ve güvenlik günlükleri</td>
+                    <td>Tehdit modeline bağlı olarak birkaç hafta ile birkaç ay arasında; log verileri için yasal azami süre 2 yıldır</td>
+                </tr>
+                <tr>
+                    <td>Kullanıcı yorumları ve değerlendirmeleri</td>
+                    <td>Yayında kaldığı sürece veya silme talebine/içerik politikasına göre</td>
+                </tr>
+                <tr>
+                    <td>Müşteri hizmetleri yazışmaları</td>
+                    <td>Uyuşmazlık ve denetim ihtiyacına göre, yasal saklama yükümlülükleri çerçevesinde</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="policy-card" id="bolum-9">
+        <h2>Bölüm 9 — Çerezler ve benzeri teknolojiler</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Çerez türü</th>
+                    <th>Amaç</th>
+                    <th>Rıza gereksinimi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Zorunlu oturum çerezleri</td>
+                    <td>Kullanıcı girişi, sepet yönetimi, oturum sürekliliği</td>
+                    <td>Rıza aranmaz (hizmet için zorunlu)</td>
+                </tr>
+                <tr>
+                    <td>Güvenlik çerezleri (CSRF vb.)</td>
+                    <td>Form ve oturum güvenliğinin sağlanması</td>
+                    <td>Rıza aranmaz (hizmet için zorunlu)</td>
+                </tr>
+                <tr>
+                    <td>Tercih çerezleri</td>
+                    <td>Dil ve arayüz tercihleri</td>
+                    <td>Platformda kullanılıyorsa bildirim yapılır</td>
+                </tr>
+                <tr>
+                    <td>Analitik ve pazarlama çerezleri</td>
+                    <td>Kullanım analizi, hedefli içerik</td>
+                    <td>Açık rıza zorunludur; önceden işaretli kutu kullanılmaz</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>
+            Tarayıcı ayarlarınızdan çerez kısıtlaması uygulayabilirsiniz; ancak zorunlu çerezlerin devre dışı bırakılması oturum açma ve sepet gibi temel işlevleri olumsuz etkileyebilir.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-10">
+        <h2>Bölüm 10 — Güvenlik tedbirleri</h2>
+        <p>
+            {{ SITE_ADI|default:"Lux" }}, kişisel verilerinizin gizliliğini, bütünlüğünü ve erişilebilirliğini korumak amacıyla KVKK’nın 12. maddesi gereğince aşağıdaki teknik ve idari tedbirleri uygulamaktadır:
+        </p>
+        <h3>Teknik tedbirler</h3>
+        <ul>
+            <li>Güvenli iletişim protokolleri (SSL/TLS)</li>
+            <li>Sisteme erişim ve yetki kontrolleri</li>
+            <li>Güvenlik duvarı ve saldırı tespit sistemleri</li>
+            <li>Şifreleme ve kriptografik koruma yöntemleri</li>
+            <li>Düzenli güvenlik testleri ve güncellemeleri</li>
+            <li>Sistem ve erişim günlüklerinin tutulması</li>
+        </ul>
+        <h3>İdari tedbirler</h3>
+        <ul>
+            <li>Kişisel veri güvenliği farkındalık çalışmaları</li>
+            <li>Veri erişim yetkilerinin iş gerekliliği esasına göre sınırlandırılması</li>
+            <li>Veri işleyenlerle imzalanan gizlilik taahhütnameleri ve sözleşmesel güvenlik hükümleri</li>
+            <li>Kişisel veri ihlali bildirim prosedürlerinin oluşturulması</li>
+        </ul>
+        <p class="policy-note">
+            <strong>Hatırlatma:</strong> İnternet üzerinden gerçekleştirilen hiçbir veri iletimi mutlak güvenlik garantisi taşımaz. Hesabınızda güçlü, benzersiz bir şifre kullanmanızı ve şifrenizi düzenli aralıklarla güncellemenizi tavsiye ederiz.
+        </p>
+        <p>
+            Kişisel verilerin hukuka aykırı yollarla elde edildiğinin öğrenilmesi hâlinde durum, KVKK’nın 12. maddesi uyarınca derhal ve yazılı olarak Kişisel Verileri Koruma Kurulu’na bildirilecektir.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-11">
+        <h2>Bölüm 11 — İlgili kişinin hakları (KVKK md. 11)</h2>
+        <p>KVKK’nın 11. maddesi kapsamında aşağıdaki haklara sahipsiniz:</p>
+        <ul>
+            <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme</li>
+            <li>İşlenmişse buna ilişkin bilgi talep etme</li>
+            <li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme</li>
+            <li>Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme</li>
+            <li>Eksik veya yanlış işlenmişse düzeltilmesini isteme</li>
+            <li>KVKK’nın 7. maddesi çerçevesinde silinmesini veya yok edilmesini isteme</li>
+            <li>Düzeltme/silme işlemlerinin aktarılan üçüncü kişilere bildirilmesini isteme</li>
+            <li>Münhasıran otomatik sistemlerle analiz nedeniyle aleyhinize sonuç doğmasına itiraz etme</li>
+            <li>Kanuna aykırı işleme nedeniyle uğradığınız zararın giderilmesini talep etme</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-12">
+        <h2>Bölüm 12 — Başvuru yöntemi ve süreci</h2>
+        <p>Haklarınızı kullanmak için kimliğinizi teyit edebilecek bilgi ve belgeler eşliğinde aşağıdaki yollardan bize başvurabilirsiniz:</p>
+        <ul>
+            <li>Web sitemizde yayımlanan resmi iletişim/destek kanalı üzerinden yazılı başvuru</li>
+            <li>Kişisel Verileri Koruma Kurulu tarafından belirlenen diğer uygun yöntemler</li>
+        </ul>
+        <p><strong>Yanıt süresi:</strong> Başvurunuz, talebin niteliğine bağlı olmaksızın en geç 30 (otuz) gün içinde ücretsiz olarak sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi hâlinde Kurul tarafından belirlenen tarifedeki ücret alınabilir.</p>
+        <p><strong>İtiraz yolu:</strong> Verilen yanıtı yeterli bulmadığınız veya başvurunuza süresinde yanıt verilmediği takdirde, Kişisel Verileri Koruma Kurulu’na şikâyette bulunma hakkınız saklıdır.</p>
+    </section>
+
+    <section class="policy-card" id="bolum-13">
+        <h2>Bölüm 13 — Çocukların korunması</h2>
+        <p>
+            Platformumuz genel kullanıcı kitlesine yönelik olup çocuklara özel içerik sunmamaktadır. On sekiz (18) yaşın altındaki kullanıcıların kişisel verilerinin işlenebilmesi için ebeveyn veya yasal vasinin bilgisi ve gerektiğinde rızası esastır.
+            Bu nitelikte bir durumun tespiti hâlinde ilgili kayıtlar derhal incelenecek ve KVKK gerekliliklerine uygun tedbirler alınacaktır.
+        </p>
+    </section>
+
+    <section class="policy-card" id="bolum-14">
+        <h2>Bölüm 14 — Politika değişiklikleri</h2>
+        <p>İş modelimizde, yürürlükteki mevzuatta veya teknik altyapımızda meydana gelen değişiklikler doğrultusunda işbu Politika güncellenebilir. Yapılan değişiklikler şu şekilde yönetilir:</p>
+        <ul>
+            <li>Güncel metin her zaman web sitemizde yayımlanır; sayfanın üst bölümünde sürüm tarihi ve sürüm numarası yer alır.</li>
+            <li>Kullanıcıları önemli ölçüde etkileyen değişiklikler; e-posta bildirimi veya platform üzerinde duyuru aracılığıyla önceden iletilir.</li>
+            <li>Değişiklik açık rıza gerektiriyorsa, hizmet kullanımına devam edilmeden önce onay mekanizması devreye alınır.</li>
+        </ul>
+    </section>
+
+    <section class="policy-card" id="bolum-15">
+        <h2>Bölüm 15 — İletişim</h2>
+        <p>
+            Kişisel verilerinizin işlenmesine, işbu Politika’nın herhangi bir hükmüne veya KVKK kapsamındaki haklarınıza ilişkin tüm soru, talep ve başvurularınız için lütfen web sitemizde yer alan resmi iletişim kanallarını kullanınız.
+            <strong>{{ SITE_ADI|default:"Lux" }}</strong>; kullanıcı güvenini, mahremiyet hakkını ve veri şeffaflığını sürdürülebilir bir kurumsal sorumluluk anlayışıyla öncelikli değer olarak benimsemektedir.
+        </p>
+        <div class="policy-footer-links">
+            <a href="{% url 'shop:kullanım' %}"><i class="bi bi-file-text"></i> Kullanım Koşulları</a>
+            <a href="{% url 'shop:iade' %}"><i class="bi bi-arrow-counterclockwise"></i> İade Politikası</a>
+            <a href="{% url 'shop:sss' %}"><i class="bi bi-patch-question"></i> Sıkça Sorulan Sorular</a>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
